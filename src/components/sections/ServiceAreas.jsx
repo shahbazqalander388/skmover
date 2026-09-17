@@ -82,7 +82,7 @@ const ServiceAreas = () => {
                   <CityIcon className="w-6 h-6" />
                 </div>
 
-                <h3 className="text-xl font-bold text-white mb-2">{cityName}</h3>
+                <h4 className="text-xl font-bold text-white mb-2">{cityName}</h4>
                 <p className="text-gray-400 text-sm mb-6 leading-relaxed">
                   {t.areas.coverage} {cityName} & {t.areas.surrounding}
                 </p>

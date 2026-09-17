@@ -41,17 +41,7 @@ const WhyChooseUs = () => {
             {t.whyUs.badge}
           </div>
           <h2 className="section-title text-white mb-4">
-            {t.whyUs.title}{' '}
-            <span
-              style={{
-                background: 'linear-gradient(135deg, #f97316, #fb923c)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              {t.whyUs.titleHighlight}
-            </span>{' '}
-            {t.whyUs.title2}
+            Why Choose SK Movers in Riyadh?
           </h2>
           <p className="section-subtitle mx-auto">{t.whyUs.subtitle}</p>
         </div>
@@ -100,7 +90,7 @@ const WhyChooseUs = () => {
                   <Icon className="w-7 h-7" style={{ color }} />
                 </div>
 
-                <h3 className="text-white font-bold text-lg mb-3">{item.title}</h3>
+                <h4 className="text-white font-bold text-lg mb-3">{item.title}</h4>
                 <p className="text-gray-400 text-sm leading-relaxed">{item.desc}</p>
               </motion.div>
             );

@@ -116,10 +116,10 @@ const Hero = () => {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.1 }}
-            className="section-title text-white mb-2"
-            style={{ fontSize: 'clamp(2.5rem, 7vw, 5rem)' }}
+            className="section-title text-white mb-6"
+            style={{ fontSize: 'clamp(2rem, 5vw, 4rem)' }}
           >
-            {t.hero.title}{' '}
+            SK Movers –{' '}
             <span
               style={{
                 background: 'linear-gradient(135deg, #f97316 0%, #fb923c 50%, #fbbf24 100%)',
@@ -128,28 +128,9 @@ const Hero = () => {
                 backgroundClip: 'text',
               }}
             >
-              {t.hero.titleHighlight}
+              Trusted Furniture Moving &amp; House Shifting in Riyadh
             </span>
           </motion.h1>
-
-          {/* Company tagline */}
-          <motion.div
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.2 }}
-            className="mb-6"
-          >
-            <span
-              className="text-xl font-bold tracking-[0.3em] uppercase"
-              style={{
-                background: 'linear-gradient(135deg, #3b82f6, #60a5fa)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              SK Movers
-            </span>
-          </motion.div>
 
           {/* Subtitle */}
           <motion.p

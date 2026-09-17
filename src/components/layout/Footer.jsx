@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Truck, Phone, Mail, MapPin, Map } from 'lucide-react';
 import { FaFacebookF, FaWhatsapp, FaHeart } from 'react-icons/fa6';
 import { useLanguage } from '../../context/LanguageContext';
+import { RIYADH_DISTRICTS } from '../../data/riyadhDistricts';
 
 const Footer = () => {
   const { t, dir } = useLanguage();
@@ -228,6 +229,30 @@ const Footer = () => {
                 </div>
               </li>
             </ul>
+          </div>
+        </div>
+
+        {/* Riyadh Districts SEO Hub in Footer */}
+        <div className="mt-12 pt-8 border-t border-white/5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <h4 className="text-white font-bold text-sm uppercase tracking-wider flex items-center gap-2">
+              <MapPin className="w-4 h-4 text-orange-400" />
+              <span>Riyadh District Moving Services (نقل عفش أحياء الرياض)</span>
+            </h4>
+            <Link to="/#riyadh-districts" className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+              View All Districts &rarr;
+            </Link>
+          </div>
+          <div className="flex flex-wrap gap-2 text-xs">
+            {RIYADH_DISTRICTS.map((d) => (
+              <Link
+                key={d.slug}
+                to={`/riyadh/${d.slug}`}
+                className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-blue-600/20 hover:border-blue-500/40 border border-white/5 text-gray-400 hover:text-white transition-all"
+              >
+                نقل عفش {d.nameAr} ({d.nameEn})
+              </Link>
+            ))}
           </div>
         </div>
 

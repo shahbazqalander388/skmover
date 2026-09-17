@@ -41,7 +41,7 @@ const LoadingScreen = ({ isLoading }) => {
 
             {/* Logo text */}
             <div className="text-center">
-              <motion.h1
+              <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 }}
@@ -57,7 +57,7 @@ const LoadingScreen = ({ isLoading }) => {
                 >
                   Movers
                 </span>
-              </motion.h1>
+              </motion.div>
               <motion.p
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}

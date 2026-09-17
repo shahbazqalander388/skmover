@@ -59,23 +59,71 @@ const Services = () => {
             {t.services.badge}
           </div>
           <h2 className="section-title text-white mb-4">
-            {t.services.title}{' '}
-            <span
-              style={{
-                background: 'linear-gradient(135deg, #f97316, #fb923c)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              {t.services.titleHighlight}
-            </span>
+            Comprehensive Relocation Services in Riyadh
           </h2>
           <p className="section-subtitle mx-auto">{t.services.subtitle}</p>
         </div>
 
         {/* Services Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
-          {t.services.items.map((service, index) => {
+          {[
+            {
+              title: 'Residential Shifting',
+              titleDisplay: dir === 'rtl' ? 'نقل اثاث سكني (Residential Shifting)' : 'Residential Shifting',
+              desc: dir === 'rtl' ? 'خدمات نقل متكاملة للمنازل والشقق والفلل في الرياض مع فك وتركيب وتغليف.' : 'Complete residential house and apartment relocation across all Riyadh neighborhoods with full protection.',
+              icon: 'home',
+              isSubService: true,
+            },
+            {
+              title: 'Furniture Dismantling & Assembly',
+              titleDisplay: dir === 'rtl' ? 'فك وتركيب الأثاث (Dismantling & Assembly)' : 'Furniture Dismantling & Assembly',
+              desc: dir === 'rtl' ? 'نجارون محترفون لفك وتركيب غرف النوم، المطابخ، والستائر بكل دقة وأمان.' : 'Skilled carpenters for precise dismantling and reassembly of bedrooms, wardrobes, and modular kitchens.',
+              icon: 'wrench',
+              isSubService: true,
+            },
+            {
+              title: 'Packing & Unpacking',
+              titleDisplay: dir === 'rtl' ? 'تغليف وتفريغ العفش (Packing & Unpacking)' : 'Packing & Unpacking',
+              desc: dir === 'rtl' ? 'استخدام أجود خامات التغليف من نايلون فقاعي، كراتين مقواة، وشرائط لاصقة.' : 'Heavy-duty multi-layer packing using bubble wrap, corrugated boxes, stretch film, and moving blankets.',
+              icon: 'package',
+              isSubService: true,
+            },
+            {
+              title: 'Office Relocation',
+              titleDisplay: dir === 'rtl' ? 'نقل مكاتب وشركات (Office Relocation)' : 'Office Relocation',
+              desc: dir === 'rtl' ? 'نقل مقرات الشركات والمؤسسات والمكاتب بأسرع وقت لضمان عدم توقف العمل.' : 'Seamless commercial moving and IT equipment handling with minimal downtime and dedicated project supervisors.',
+              icon: 'building',
+              isSubService: true,
+            },
+            {
+              title: 'Loading & Unloading',
+              titleDisplay: dir === 'rtl' ? 'تحميل وتنزيل العفش' : 'Loading & Unloading',
+              desc: dir === 'rtl' ? 'عمالة مدربة على رفع وتنزيل الأوزان الثقيلة والحساسة بأحدث المعدات.' : 'Trained movers with hydraulic lifters, ramps, and heavy-duty straps for safe transit.',
+              icon: 'truck',
+              isSubService: false,
+            },
+            {
+              title: 'Safe Fleet Transportation',
+              titleDisplay: dir === 'rtl' ? 'دينا نقل عفش مجهزة' : 'Safe Fleet Transportation',
+              desc: dir === 'rtl' ? 'أسطول شاحنات دينا مغلقة ومجهزة لنقل الأثاث بأمان تام في شوارع الرياض.' : 'Fleet of enclosed, GPS-tracked moving trucks operating 24/7 across Riyadh districts.',
+              icon: 'truck',
+              isSubService: false,
+            },
+            {
+              title: 'Short & Long-Term Storage',
+              titleDisplay: dir === 'rtl' ? 'مستودعات تخزين آمنة' : 'Short & Long-Term Storage',
+              desc: dir === 'rtl' ? 'مستودعات نظيفة ومكيفة ومراقبة بالكاميرات على مدار 24 ساعة في الرياض.' : 'Secure, climate-controlled storage facilities with 24/7 surveillance in Riyadh.',
+              icon: 'warehouse',
+              isSubService: false,
+            },
+            {
+              title: 'Villa Shifting & Relocation',
+              titleDisplay: dir === 'rtl' ? 'نقل الفلل والقصور' : 'Villa Shifting & Relocation',
+              desc: dir === 'rtl' ? 'خدمة مميزة وشاملة لنقل الفلل والقصور بالرياض مع فريق عمل كامل ومختص.' : 'Complete luxury villa moving with dedicated moving coordinator and specialized fragile-item handlers.',
+              icon: 'shield',
+              isSubService: false,
+            },
+          ].map((service, index) => {
             const Icon = iconMap[service.icon] || Truck;
             const colors = serviceColors[index % serviceColors.length];
 
@@ -97,7 +145,15 @@ const Services = () => {
                   <Icon className="w-7 h-7" style={{ color: colors.icon }} />
                 </div>
 
-                <h3 className="text-white font-bold text-base mb-2 leading-tight">{service.title}</h3>
+                {service.isSubService ? (
+                  <h3 className="text-white font-bold text-base mb-2 leading-tight">
+                    {service.titleDisplay}
+                  </h3>
+                ) : (
+                  <h4 className="text-white font-bold text-base mb-2 leading-tight">
+                    {service.titleDisplay}
+                  </h4>
+                )}
                 <p className="text-gray-400 text-sm leading-relaxed mb-4">{service.desc}</p>
 
                 {/* Learn more */}

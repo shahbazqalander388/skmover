@@ -7,7 +7,6 @@ import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
 import { PAGES } from '../seo/seoConfig';
 import { homeSchemas } from '../seo/schemas';
-import { useLanguage } from '../context/LanguageContext';
 
 // Lazy load below-the-fold components
 const About = lazy(() => import('../components/sections/About'));
@@ -18,12 +17,12 @@ const ServiceAreas = lazy(() => import('../components/sections/ServiceAreas'));
 const Statistics = lazy(() => import('../components/sections/Statistics'));
 const Gallery = lazy(() => import('../components/sections/Gallery'));
 const FAQ = lazy(() => import('../components/sections/FAQ'));
+const RiyadhDistrictLinks = lazy(() => import('../components/sections/RiyadhDistrictLinks'));
 const Contact = lazy(() => import('../components/sections/Contact'));
 const ContactCTA = lazy(() => import('../components/sections/ContactCTA'));
 
 const Home = () => {
   const [isLoading, setIsLoading] = useState(true);
-  const { t } = useLanguage();
 
   useEffect(() => {
     // Initialize AOS animations
@@ -52,7 +51,7 @@ const Home = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={homeSchemas(t.faq?.items || [])} />
+      <JsonLd data={homeSchemas()} />
 
       <LoadingScreen isLoading={isLoading} />
       <Layout>
@@ -67,6 +66,7 @@ const Home = () => {
             <Statistics />
             <Gallery />
             <FAQ />
+            <RiyadhDistrictLinks />
             <ContactCTA />
             <Contact />
           </Suspense>

@@ -90,7 +90,7 @@ const Process = () => {
                       border: `1px solid rgba(${colorRgb},0.15)`,
                     }}
                   >
-                    <h3 className="text-white font-bold text-base mb-3">{step.title}</h3>
+                    <h4 className="text-white font-bold text-base mb-3">{step.title}</h4>
                     <p className="text-gray-400 text-sm leading-relaxed">{step.desc}</p>
                   </div>
                 </div>

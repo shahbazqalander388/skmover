@@ -23,6 +23,7 @@ const WhyChooseUs = lazy(() => import('./pages/WhyChooseUs'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 const Contact = lazy(() => import('./pages/Contact'));
 const NotFound = lazy(() => import('./pages/NotFound'));
+const RiyadhDistrictPage = lazy(() => import('./pages/RiyadhDistrictPage'));
 
 function App() {
   return (
@@ -43,6 +44,8 @@ function App() {
               <Route path="/gallery" element={<Gallery />} />
               <Route path="/faq" element={<FAQ />} />
               <Route path="/contact" element={<Contact />} />
+              {/* Dynamic Riyadh District Route */}
+              <Route path="/riyadh/:slug" element={<RiyadhDistrictPage />} />
               {/* 404 fallback */}
               <Route path="*" element={<NotFound />} />
             </Routes>

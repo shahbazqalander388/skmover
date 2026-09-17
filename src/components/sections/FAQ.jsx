@@ -30,16 +30,7 @@ const FAQ = () => {
             {t.faq.badge}
           </div>
           <h2 className="section-title text-white mb-4">
-            {t.faq.title}{' '}
-            <span
-              style={{
-                background: 'linear-gradient(135deg, #3b82f6, #60a5fa)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              {t.faq.titleHighlight}
-            </span>
+            Frequently Asked Questions About Moving in Riyadh
           </h2>
           <p className="section-subtitle mx-auto">{t.faq.subtitle}</p>
         </div>
@@ -132,7 +123,7 @@ const FAQ = () => {
           }}
         >
           <HelpCircle className="w-10 h-10 text-blue-400 mx-auto mb-3 opacity-70" />
-          <h3 className="text-white font-bold text-lg mb-2">{t.faq.stillHaveQuestions}</h3>
+          <h4 className="text-white font-bold text-lg mb-2">{t.faq.stillHaveQuestions}</h4>
           <p className="text-gray-400 text-sm mb-5">
             We're here to help. Call or WhatsApp us anytime.
           </p>

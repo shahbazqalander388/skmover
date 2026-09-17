@@ -45,35 +45,44 @@ export const OG_IMAGE_META = {
  */
 export const BUSINESS_LD = {
   '@context': 'https://schema.org',
-  '@type': ['MovingCompany', 'LocalBusiness'],
+  '@type': 'MovingCompany',
   '@id': `${BASE_URL}/#business`,
   name: SITE_NAME,
-  alternateName: ['SK Movers Saudi Arabia', 'SK Moving Company KSA'],
+  alternateName: 'شركة اس كي لنقل العفش بالرياض',
   description:
-    'Professional furniture moving Saudi Arabia, house shifting Riyadh, office relocation, and storage services across Saudi Arabia.',
+    'Professional house shifting, furniture moving, packing & storage in Riyadh by SK Movers. Safe transport & 24/7 service.',
   slogan: 'We Move With You',
   url: `${BASE_URL}/`,
-  logo: {
-    '@type': 'ImageObject',
-    url: LOGO_URL,
-    width: 512,
-    height: 512,
-  },
-  image: OG_IMAGE,
+  logo: `${BASE_URL}/logo.png`,
+  image: `${BASE_URL}/hero-moving.jpg`,
   telephone: PHONE,
   email: EMAIL,
+  priceRange: '$$',
   address: {
     '@type': 'PostalAddress',
+    streetAddress: 'King Fahd Road',
+    addressLocality: 'Riyadh',
+    addressRegion: 'Riyadh Province',
     addressCountry: 'SA',
-    addressRegion: 'Riyadh',
   },
   geo: {
     '@type': 'GeoCoordinates',
     latitude: 24.7136,
-    longitude: 46.6752,
+    longitude: 46.6753,
   },
   hasMap: MAPS_URL,
-  areaServed: SERVICE_AREAS.map(({ name }) => ({ '@type': 'City', name })),
+  areaServed: [
+    { '@type': 'City', name: 'Riyadh' },
+    { '@type': 'AdministrativeArea', name: 'Riyadh Province' },
+  ],
+  openingHoursSpecification: [
+    {
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+      opens: '00:00',
+      closes: '23:59',
+    },
+  ],
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: PHONE,
@@ -89,26 +98,23 @@ export const BUSINESS_LD = {
       closes: '23:59',
     },
   },
-  priceRange: '$$',
   openingHours: 'Mo-Su 00:00-23:59',
   paymentAccepted: 'Cash, Bank Transfer',
   currenciesAccepted: 'SAR',
   sameAs: [FACEBOOK_URL, WHATSAPP_URL],
   serviceType: [
-    'Furniture Moving Saudi Arabia',
+    'Furniture Moving Riyadh',
     'House Shifting Riyadh',
-    'Office Relocation Saudi Arabia',
+    'Office Relocation Riyadh',
     'Packers and Movers Riyadh',
-    'Storage Services Saudi Arabia',
+    'Storage Services Riyadh',
     'Furniture Assembly & Disassembly',
     'Loading and Unloading Services',
-    'Villa Relocation Saudi Arabia',
+    'Villa Relocation Riyadh',
     'نقل اثاث بالرياض',
     'شركة نقل عفش بالرياض',
-    'نقل عفش جدة',
-    'نقل عفش الدمام',
-    'دينا نقل عفش',
-    'افضل شركة نقل اثاث بالسعودية',
+    'دينا نقل عفش بالرياض',
+    'افضل شركة نقل اثاث بالرياض',
   ],
 };
 
@@ -116,11 +122,11 @@ export const BUSINESS_LD = {
 export const PAGES = {
   home: {
     path: '/',
-    title: 'SK Movers | Best Movers in Saudi Arabia & House Shifting Riyadh | نقل عفش',
+    title: 'SK Movers | Best Movers and Packers in Riyadh & House Shifting',
     description:
-      'Looking for reliable movers in Saudi Arabia? SK Movers offers expert house shifting in Riyadh, furniture moving, villa relocation, and office shifting. Call +966 54 746 9226 for a free quote! افضل شركة نقل اثاث بالرياض',
+      'Professional house shifting, furniture moving, packing & storage in Riyadh by SK Movers. Safe transport & 24/7 service. Call/WhatsApp +966 54 746 9226 for a free quote!',
     keywords:
-      'movers in Saudi Arabia, packers and movers Riyadh, house shifting Riyadh, office relocation Saudi Arabia, furniture moving Saudi Arabia, storage services Saudi Arabia, نقل اثاث بالرياض, شركة نقل عفش بالرياض, نقل عفش جدة, نقل عفش الدمام, دينا نقل عفش, افضل شركة نقل اثاث',
+      'best movers in riyadh, شركة نقل عفش بالرياض, house shifting riyadh, furniture moving riyadh, packers and movers riyadh, نقل اثاث بالرياض, دينا نقل عفش بالرياض, movers in riyadh',
   },
   about: {
     path: '/about',

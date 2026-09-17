@@ -2,9 +2,8 @@
 // SK Movers – Per-page JSON-LD Schema builders
 // ============================================================
 import {
-  BASE_URL, SITE_NAME, LOGO_URL, OG_IMAGE,
-  PHONE, EMAIL, BUSINESS_LD, PAGES, buildUrl,
-} from './seoConfig';
+  BASE_URL, SITE_NAME, BUSINESS_LD, PAGES, buildUrl,
+} from './seoConfig.js';
 
 // ── Shared breadcrumb helper ─────────────────────────────────
 const breadcrumb = (items) => ({
@@ -21,9 +20,77 @@ const breadcrumb = (items) => ({
 const homeCrumb = { name: 'Home', url: buildUrl('/') };
 
 // ── Home ─────────────────────────────────────────────────────
-export const homeSchemas = (faqItems = []) => {
-  const schemas = [
-    // WebSite — enables Google sitelinks search box
+export const homeSchemas = () => {
+  return [
+    // MovingCompany Schema
+    {
+      '@context': 'https://schema.org',
+      '@type': 'MovingCompany',
+      name: 'SK Movers',
+      alternateName: 'شركة اس كي لنقل العفش بالرياض',
+      url: 'https://www.skmovers.business',
+      logo: 'https://www.skmovers.business/logo.png',
+      image: 'https://www.skmovers.business/hero-moving.jpg',
+      telephone: '+966547469226',
+      email: 'skmovers41@gmail.com',
+      priceRange: '$$',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'King Fahd Road',
+        addressLocality: 'Riyadh',
+        addressRegion: 'Riyadh Province',
+        addressCountry: 'SA',
+      },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: 24.7136,
+        longitude: 46.6753,
+      },
+      areaServed: [
+        { '@type': 'City', name: 'Riyadh' },
+        { '@type': 'AdministrativeArea', name: 'Riyadh Province' },
+      ],
+      openingHoursSpecification: [
+        {
+          '@type': 'OpeningHoursSpecification',
+          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+          opens: '00:00',
+          closes: '23:59',
+        },
+      ],
+    },
+    // Bilingual FAQPage Schema
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: 'What moving services does SK Movers offer in Riyadh?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'SK Movers offers residential house shifting, office moves, furniture disassembly and reassembly, packing, unpacking, and safe transport across all Riyadh districts.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'كيف يمكنني حجز خدمة نقل العفش مع اس كي موفرز بالرياض؟',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'يمكنك التواصل معنا مباشرة عبر الاتصال أو الواتساب على الرقم 9226 746 54 966+ للحصول على معاينة مجانية وعرض سعر فوري ومناسب.',
+          },
+        },
+        {
+          '@type': 'Question',
+          name: 'Do you provide packing boxes and materials in Riyadh?',
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: 'Yes, we supply heavy-duty corrugated cartons, bubble wrap, stretch film, and furniture blankets to ensure total protection during the move.',
+          },
+        },
+      ],
+    },
+    // WebSite Schema
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
@@ -32,30 +99,77 @@ export const homeSchemas = (faqItems = []) => {
       url: `${BASE_URL}/`,
       publisher: { '@id': `${BASE_URL}/#business` },
       inLanguage: ['en', 'ar', 'ur'],
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: `${BASE_URL}/?q={search_term_string}`,
-        'query-input': 'required name=search_term_string',
+    },
+  ];
+};
+
+// ── Hyper-Local District Schemas ────────────────────────────
+export const districtSchemas = (district) => {
+  if (!district) return [];
+  const districtUrl = `${BASE_URL}/riyadh/${district.slug}`;
+
+  return [
+    // Branch MovingCompany Schema
+    {
+      '@context': 'https://schema.org',
+      '@type': 'MovingCompany',
+      name: `SK Movers - ${district.nameEn} Branch`,
+      url: districtUrl,
+      telephone: '+966547469226',
+      priceRange: '$$',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: district.nameEn,
+        addressLocality: 'Riyadh',
+        addressRegion: 'Riyadh Province',
+        addressCountry: 'SA',
+        postalCode: district.postalCode || '11564',
+      },
+      geo: {
+        '@type': 'GeoCoordinates',
+        latitude: district.geo?.lat || 24.7136,
+        longitude: district.geo?.lng || 46.6753,
+      },
+      areaServed: {
+        '@type': 'AdministrativeArea',
+        name: `${district.nameEn}, Riyadh`,
+        containedInPlace: {
+          '@type': 'City',
+          name: 'Riyadh',
+        },
+      },
+      parentOrganization: {
+        '@type': 'MovingCompany',
+        name: 'SK Movers',
+        url: 'https://www.skmovers.business',
       },
     },
-    // Full business entity
-    BUSINESS_LD,
-  ];
-
-  // FAQPage if FAQ items are provided
-  if (faqItems.length > 0) {
-    schemas.push({
+    // BreadcrumbList Schema
+    {
       '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: faqItems.map(({ q, a }) => ({
-        '@type': 'Question',
-        name: q,
-        acceptedAnswer: { '@type': 'Answer', text: a },
-      })),
-    });
-  }
-
-  return schemas;
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: 'Home',
+          item: 'https://www.skmovers.business',
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: 'Riyadh',
+          item: 'https://www.skmovers.business#service-areas',
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: district.nameEn,
+          item: districtUrl,
+        },
+      ],
+    },
+  ];
 };
 
 // ── About ────────────────────────────────────────────────────

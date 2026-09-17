@@ -221,7 +221,7 @@ const Contact = () => {
                 backdropFilter: 'blur(12px)',
               }}
             >
-              <h3 className="text-white font-bold text-xl mb-6">Send Us a Message</h3>
+              <h4 className="text-white font-bold text-xl mb-6">Send Us a Message</h4>
 
               <form
                 className="space-y-5"
