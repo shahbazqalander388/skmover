@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Truck, Phone, Menu, X } from 'lucide-react';
+import { Truck, Phone, Mail, Menu, X } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { useLanguage } from '../../context/LanguageContext';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
@@ -25,7 +25,7 @@ const Navbar = () => {
   const isHomeRoute = currentPath === '/' || currentPath === '/home';
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
+    const handleScroll = () => setScrolled(window.scrollY > 40);
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -34,10 +34,11 @@ const Navbar = () => {
     setMobileOpen(false);
   }, [location.pathname]);
 
-  // Prevent body scroll when mobile menu open
   useEffect(() => {
     document.body.style.overflow = mobileOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    return () => {
+      document.body.style.overflow = '';
+    };
   }, [mobileOpen]);
 
   const navLinks = [
@@ -52,7 +53,6 @@ const Navbar = () => {
     { label: t.nav?.contact || 'Contact', path: '/contact', sectionId: 'contact' },
   ];
 
-  // ScrollSpy observer on Home route with dynamic URL address bar synchronization
   useEffect(() => {
     if (!isHomeRoute) {
       setActiveSection('');
@@ -69,21 +69,18 @@ const Navbar = () => {
     };
 
     const handleScrollSpy = () => {
-      // Top of page
       if (window.scrollY < 120) {
         setActiveSection('hero');
         updateUrl('/home');
         return;
       }
 
-      // Bottom of page
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100) {
         setActiveSection('contact');
         updateUrl('/contact');
         return;
       }
 
-      // 35% viewport trigger offset for natural section detection
       const scrollTrigger = window.scrollY + Math.min(window.innerHeight * 0.35, 280);
 
       const sections = navLinks
@@ -152,22 +149,73 @@ const Navbar = () => {
     return currentPath === normalizePath(link.path);
   };
 
+  const callLabel = t.nav?.callNow || t.hero?.callNow || 'Call Now';
+  const whatsappLabel = t.nav?.whatsapp || t.hero?.whatsapp || 'WhatsApp';
+
   return (
     <>
-      <motion.nav
-        initial={{ y: -100 }}
+      {/* Luxury Gold Sticky Header */}
+      <motion.header
+        initial={{ y: -80 }}
         animate={{ y: 0 }}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-          scrolled ? 'navbar-scrolled' : 'bg-slate-950/70 backdrop-blur-md border-b border-white/5'
-        }`}
+        transition={{ duration: 0.45, ease: 'easeOut' }}
+        className="sticky top-0 left-0 right-0 z-40 transition-all duration-300"
+        style={{
+          background: scrolled
+            ? 'linear-gradient(135deg, #b8860b 0%, #d4af37 35%, #facc15 65%, #b8860b 100%)'
+            : 'linear-gradient(135deg, #c29016 0%, #dfb743 35%, #f6d860 65%, #c29016 100%)',
+          borderBottom: '1px solid rgba(255, 255, 255, 0.45)',
+          boxShadow: '0 4px 20px rgba(184, 134, 11, 0.3)',
+        }}
         dir={dir}
-        role="navigation"
-        aria-label="Main navigation"
+        role="banner"
       >
+        {/* Top Info Bar: Call Number & Email Display */}
+        <div className="border-b border-black/10 py-1.5 px-3 sm:px-6 lg:px-8 bg-black/[0.04]">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 text-xs">
+            {/* Phone Number & Email Links */}
+            <div className="flex items-center gap-3 sm:gap-6 flex-wrap text-[11px] sm:text-xs">
+              {/* Call Number */}
+              <a
+                href="tel:+966547469226"
+                onClick={() => trackPhoneClick('top_navbar')}
+                className="inline-flex items-center gap-1.5 text-slate-950 hover:text-black transition-transform active:scale-95 group shrink-0"
+                aria-label="Call SK Movers at +966 54 746 9226"
+              >
+                <span className="w-5 h-5 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 shadow-sm group-hover:bg-slate-900">
+                  <Phone className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                </span>
+                <span dir="ltr" className="tracking-wide font-black text-slate-950">
+                  +966 54 746 9226
+                </span>
+              </a>
+
+              {/* Email Address */}
+              <a
+                href="mailto:skmovers41@gmail.com"
+                className="inline-flex items-center gap-1.5 text-slate-950 hover:text-black transition-transform active:scale-95 group shrink-0"
+                aria-label="Email SK Movers at skmovers41@gmail.com"
+              >
+                <span className="w-5 h-5 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 shadow-sm group-hover:bg-slate-900">
+                  <Mail className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                </span>
+                <span className="font-bold text-slate-950">
+                  skmovers41@gmail.com
+                </span>
+              </a>
+            </div>
+
+            {/* 24/7 Service Badge (Desktop) */}
+            <div className="hidden md:flex items-center gap-2 text-slate-950 font-bold text-xs shrink-0">
+              <span className="inline-block w-2 h-2 rounded-full bg-emerald-700 animate-pulse" />
+              <span>{dir === 'rtl' ? 'خدمة نقل 24/7 في الرياض وجميع مدن المملكة' : '24/7 Moving Service • Riyadh & All KSA Cities'}</span>
+            </div>
+          </div>
+        </div>
+
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-20">
-            {/* Logo */}
+          <div className="flex items-center justify-between h-16 lg:h-20 gap-4">
+            {/* Left: Brand Logo */}
             <Link
               to="/home"
               onClick={(e) => {
@@ -178,39 +226,27 @@ const Navbar = () => {
                   window.history.pushState(null, '', '/home');
                 }
               }}
-              className="flex items-center gap-3 group flex-shrink-0"
+              className="flex items-center gap-2.5 sm:gap-3 group shrink-0"
               aria-label="SK Movers Home"
             >
-              <div
-                className="w-10 h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-110"
-                style={{
-                  background: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
-                  boxShadow: '0 4px 15px rgba(59,130,246,0.4)',
-                }}
-              >
-                <Truck className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
+              <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 bg-slate-950 text-amber-300 shadow-md">
+                <Truck className="w-5 h-5 lg:w-6 lg:h-6" />
               </div>
               <div>
-                <div className="text-xl lg:text-2xl font-black text-white leading-none">
+                <div className="text-xl lg:text-2xl font-black text-slate-950 leading-none tracking-tight">
                   SK{' '}
-                  <span
-                    style={{
-                      background: 'linear-gradient(135deg, #f97316, #fb923c)',
-                      WebkitBackgroundClip: 'text',
-                      WebkitTextFillColor: 'transparent',
-                    }}
-                  >
+                  <span className="text-amber-950 font-black">
                     Movers
                   </span>
                 </div>
-                <div className="text-[10px] text-blue-300 font-medium tracking-wider uppercase hidden sm:block">
+                <div className="text-[10px] text-slate-900 font-extrabold tracking-wider uppercase hidden sm:block mt-0.5">
                   We Move With You
                 </div>
               </div>
             </Link>
 
-            {/* Desktop Nav Links */}
-            <div className="hidden xl:flex items-center gap-1">
+            {/* Center: Clean Navigation Links with High Contrast on Gold */}
+            <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5" aria-label="Main navigation">
               {navLinks.map((link) => {
                 const active = isActive(link);
                 return (
@@ -218,10 +254,10 @@ const Navbar = () => {
                     key={link.path}
                     to={link.path}
                     onClick={(e) => handleNavClick(e, link)}
-                    className={`relative px-3 py-2 text-xs 2xl:text-sm font-medium rounded-lg transition-all duration-200 whitespace-nowrap ${
+                    className={`relative px-2.5 xl:px-3 py-1.5 text-xs xl:text-sm rounded-lg transition-all duration-200 whitespace-nowrap ${
                       active
-                        ? 'text-blue-400 bg-blue-500/10 font-semibold'
-                        : 'text-gray-300 hover:text-white hover:bg-white/5'
+                        ? 'bg-slate-950 text-white font-black shadow-sm'
+                        : 'text-slate-950 font-bold hover:text-black hover:bg-black/10'
                     }`}
                     aria-current={active ? 'page' : undefined}
                   >
@@ -229,28 +265,40 @@ const Navbar = () => {
                     {active && (
                       <motion.div
                         layoutId="activeNav"
-                        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-blue-400"
+                        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-4 h-0.5 rounded-full bg-amber-400"
                       />
                     )}
                   </Link>
                 );
               })}
-            </div>
+            </nav>
 
-            {/* Desktop Right Section */}
-            <div className="hidden lg:flex items-center gap-3">
+            {/* Right: High-Contrast CTAs & Language Switcher */}
+            <div className="hidden lg:flex items-center gap-2 xl:gap-2.5 shrink-0">
               <LanguageSwitcher />
+
+              {/* Call Now Button (Deep Slate/Navy Contrast) */}
               <a
                 href="tel:+966547469226"
                 onClick={() => trackPhoneClick('navbar_desktop')}
-                className="flex items-center gap-2 px-4 py-2.5 text-sm font-semibold text-white rounded-xl transition-all duration-200 hover:scale-105"
-                style={{
-                  background: 'linear-gradient(135deg, #f97316 0%, #fb923c 100%)',
-                  boxShadow: '0 4px 15px rgba(249,115,22,0.35)',
-                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs xl:text-sm font-bold text-white rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-md shadow-black/25 bg-slate-950 hover:bg-slate-900 border border-slate-800"
+                aria-label="Call SK Movers"
               >
-                <Phone className="w-4 h-4" />
-                {t.nav?.callNow || 'Call Now'}
+                <Phone className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-amber-300" />
+                <span>{callLabel}</span>
+              </a>
+
+              {/* WhatsApp Button (Emerald Green Contrast) */}
+              <a
+                href="https://wa.me/966547469226"
+                onClick={() => trackWhatsAppClick('navbar_desktop', 'Navbar WhatsApp Header')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs xl:text-sm font-bold text-white rounded-xl transition-all duration-200 hover:scale-105 active:scale-95 shadow-md shadow-emerald-950/20 bg-emerald-600 hover:bg-emerald-500 border border-emerald-400/40"
+                aria-label="WhatsApp SK Movers"
+              >
+                <FaWhatsapp className="w-3.5 h-3.5 xl:w-4 xl:h-4 text-white" />
+                <span>{whatsappLabel}</span>
               </a>
             </div>
 
@@ -259,7 +307,7 @@ const Navbar = () => {
               <LanguageSwitcher />
               <button
                 onClick={() => setMobileOpen(!mobileOpen)}
-                className="p-2 rounded-xl text-gray-300 hover:text-white hover:bg-white/10 transition-all"
+                className="p-2 rounded-xl text-slate-950 hover:bg-black/10 transition-all border border-black/15 font-bold"
                 aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
                 aria-expanded={mobileOpen}
               >
@@ -268,35 +316,37 @@ const Navbar = () => {
             </div>
           </div>
         </div>
-      </motion.nav>
+      </motion.header>
 
-      {/* Mobile Menu Overlay */}
+      {/* Mobile Drawer Menu */}
       <AnimatePresence>
         {mobileOpen && (
           <>
+            {/* Backdrop */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="fixed inset-0 z-30 bg-black/60 backdrop-blur-sm lg:hidden"
+              className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm lg:hidden"
               onClick={() => setMobileOpen(false)}
             />
+
+            {/* Sliding Drawer */}
             <motion.div
               initial={{ x: dir === 'rtl' ? '-100%' : '100%' }}
               animate={{ x: 0 }}
               exit={{ x: dir === 'rtl' ? '-100%' : '100%' }}
-              transition={{ type: 'spring', damping: 25, stiffness: 200 }}
-              className={`fixed top-0 ${dir === 'rtl' ? 'left-0' : 'right-0'} bottom-0 w-80 z-40 lg:hidden overflow-y-auto`}
-              style={{
-                background: 'rgba(15,23,42,0.98)',
-                borderLeft: dir === 'rtl' ? 'none' : '1px solid rgba(59,130,246,0.2)',
-                borderRight: dir === 'rtl' ? '1px solid rgba(59,130,246,0.2)' : 'none',
-                backdropFilter: 'blur(20px)',
-              }}
+              transition={{ type: 'spring', damping: 26, stiffness: 220 }}
+              className={`fixed top-0 ${dir === 'rtl' ? 'left-0' : 'right-0'} bottom-0 w-80 max-w-[85vw] z-50 lg:hidden flex flex-col bg-white shadow-2xl`}
               dir={dir}
             >
-              {/* Mobile menu header */}
-              <div className="flex items-center justify-between p-6 border-b border-white/10">
+              {/* Drawer Gold Header */}
+              <div
+                className="flex items-center justify-between p-5 border-b border-amber-300"
+                style={{
+                  background: 'linear-gradient(135deg, #c29016 0%, #dfb743 35%, #f6d860 65%, #c29016 100%)',
+                }}
+              >
                 <Link
                   to="/home"
                   onClick={(e) => {
@@ -308,46 +358,45 @@ const Navbar = () => {
                       window.history.pushState(null, '', '/home');
                     }
                   }}
-                  className="flex items-center gap-3 group"
+                  className="flex items-center gap-2.5"
                 >
-                  <div
-                    className="w-9 h-9 rounded-xl flex items-center justify-center"
-                    style={{ background: 'linear-gradient(135deg, #1e40af, #3b82f6)' }}
-                  >
-                    <Truck className="w-5 h-5 text-white" />
+                  <div className="w-9 h-9 rounded-xl flex items-center justify-center bg-slate-950 text-amber-300">
+                    <Truck className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="font-bold text-white leading-none">SK Movers</div>
-                    <div className="text-[10px] text-blue-400 mt-0.5 uppercase tracking-wider">We Move With You</div>
+                    <div className="font-black text-slate-950 text-base leading-none">SK Movers</div>
+                    <div className="text-[10px] text-slate-900 font-bold mt-0.5 uppercase tracking-wider">
+                      We Move With You
+                    </div>
                   </div>
                 </Link>
                 <button
                   onClick={() => setMobileOpen(false)}
-                  className="p-2 text-gray-400 hover:text-white rounded-lg hover:bg-white/10"
+                  className="p-2 text-slate-950 hover:bg-black/10 rounded-lg"
                   aria-label="Close menu"
                 >
                   <X className="w-5 h-5" />
                 </button>
               </div>
 
-              {/* Mobile nav links */}
-              <nav className="p-4 space-y-1">
+              {/* Navigation Links - Crisp High Contrast on White */}
+              <nav className="p-4 space-y-1 overflow-y-auto flex-1 bg-white">
                 {navLinks.map((link, i) => {
                   const active = isActive(link);
                   return (
                     <motion.div
                       key={link.path}
-                      initial={{ opacity: 0, x: dir === 'rtl' ? -20 : 20 }}
+                      initial={{ opacity: 0, x: dir === 'rtl' ? -15 : 15 }}
                       animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: i * 0.04 }}
+                      transition={{ delay: i * 0.03 }}
                     >
                       <Link
                         to={link.path}
                         onClick={(e) => handleNavClick(e, link)}
-                        className={`flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all ${
+                        className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm transition-all ${
                           active
-                            ? 'bg-blue-500/15 text-blue-400 border border-blue-500/20 font-semibold'
-                            : 'text-gray-300 hover:text-white hover:bg-white/5'
+                            ? 'bg-amber-100 text-amber-950 font-black border border-amber-300'
+                            : 'text-slate-800 font-bold hover:text-black hover:bg-slate-100'
                         }`}
                       >
                         {link.label}
@@ -357,27 +406,35 @@ const Navbar = () => {
                 })}
               </nav>
 
-              {/* Mobile CTA */}
-              <div className="p-4 space-y-3 border-t border-white/10 mt-4">
+              {/* Mobile CTAs: Call, Email & WhatsApp */}
+              <div className="p-4 space-y-2 border-t border-slate-200 bg-slate-50">
                 <a
                   href="tel:+966547469226"
                   onClick={() => trackPhoneClick('navbar_mobile')}
-                  className="flex items-center justify-center text-center gap-2 w-full py-3.5 rounded-xl text-sm font-semibold text-white transition-all"
-                  style={{ background: 'linear-gradient(135deg, #f97316, #fb923c)' }}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all shadow-md bg-slate-950 hover:bg-slate-900"
+                  aria-label="Call SK Movers"
                 >
-                  <Phone className="w-4 h-4" />
-                  {t.nav?.callNow || 'Call Now'}
+                  <Phone className="w-4 h-4 text-amber-300" />
+                  <span dir="ltr">+966 54 746 9226</span>
+                </a>
+                <a
+                  href="mailto:skmovers41@gmail.com"
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-xs font-bold text-slate-900 border border-slate-300 bg-white hover:bg-slate-100 transition-all"
+                  aria-label="Email SK Movers"
+                >
+                  <Mail className="w-4 h-4 text-amber-600" />
+                  <span>skmovers41@gmail.com</span>
                 </a>
                 <a
                   href="https://wa.me/966547469226"
                   onClick={() => trackWhatsAppClick('navbar_mobile', 'Mobile Menu Inquiry')}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-center gap-2 w-full py-3.5 rounded-xl text-sm font-semibold text-white transition-all"
-                  style={{ background: '#25D366' }}
+                  className="flex items-center justify-center gap-2 w-full py-2.5 rounded-xl text-sm font-bold text-white transition-all bg-emerald-600 hover:bg-emerald-500 shadow-md"
+                  aria-label="WhatsApp SK Movers"
                 >
                   <FaWhatsapp className="w-4 h-4" />
-                  WhatsApp
+                  <span>{whatsappLabel}</span>
                 </a>
               </div>
             </motion.div>

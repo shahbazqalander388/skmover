@@ -3,7 +3,7 @@ import { Users, Shield, DollarSign, Clock, Truck, HeadphonesIcon, ThumbsUp } fro
 import { useLanguage } from '../../context/LanguageContext';
 
 const whyIcons = [Users, Shield, DollarSign, Clock, Truck, HeadphonesIcon];
-const whyColors = ['#3b82f6', '#f97316', '#22c55e', '#a855f7', '#eab308', '#06b6d4'];
+const whyColors = ['#2563eb', '#d97706', '#059669', '#7c3aed', '#b45309', '#0891b2'];
 
 const WhyChooseUs = () => {
   const { t, dir } = useLanguage();
@@ -12,42 +12,25 @@ const WhyChooseUs = () => {
     <section
       id="why-us"
       dir={dir}
-      className="relative py-20 lg:py-28 overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #0f172a 0%, #0a1628 100%)' }}
+      className="relative py-14 lg:py-20 overflow-hidden bg-slate-50 border-y border-slate-200"
     >
-      {/* Background decoration */}
-      <div
-        className="absolute inset-0 opacity-[0.015]"
-        style={{
-          backgroundImage: `repeating-linear-gradient(
-            45deg,
-            transparent,
-            transparent 35px,
-            rgba(59,130,246,0.5) 35px,
-            rgba(59,130,246,0.5) 36px
-          )`,
-        }}
-      />
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full opacity-5 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #3b82f6, transparent)', filter: 'blur(100px)' }}
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-16" data-aos="fade-up">
-          <div className="section-badge mx-auto mb-4">
-            <ThumbsUp className="w-3.5 h-3.5" />
-            {t.whyUs.badge}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Header - Preserved SEO */}
+        <div className="text-center mb-12 sm:mb-14" data-aos="fade-up">
+          <div className="section-badge mx-auto mb-3.5 bg-amber-100 text-amber-900 border-amber-300 font-bold">
+            <ThumbsUp className="w-3.5 h-3.5 text-amber-700" />
+            <span>{t.whyUs?.badge || 'Why Choose Us'}</span>
           </div>
-          <h2 className="section-title text-white mb-4">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight mb-4">
             Why Choose SK Movers in Riyadh?
           </h2>
-          <p className="section-subtitle mx-auto">{t.whyUs.subtitle}</p>
+          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
+            {t.whyUs?.subtitle}
+          </p>
         </div>
 
         {/* Features Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {t.whyUs.items.map((item, index) => {
             const Icon = whyIcons[index % whyIcons.length];
             const color = whyColors[index % whyColors.length];
@@ -56,42 +39,44 @@ const WhyChooseUs = () => {
               <motion.div
                 key={item.title}
                 data-aos="fade-up"
-                data-aos-delay={index * 80}
+                data-aos-delay={index * 60}
                 whileHover={{ y: -6 }}
-                className="relative p-7 rounded-2xl group cursor-default overflow-hidden"
-                style={{
-                  background: 'rgba(255,255,255,0.03)',
-                  border: '1px solid rgba(255,255,255,0.07)',
-                  backdropFilter: 'blur(10px)',
-                }}
+                className="relative p-6 sm:p-7 rounded-2xl bg-white border border-slate-200 hover:border-amber-400 transition-all duration-300 hover:shadow-xl shadow-xs group cursor-default overflow-hidden flex flex-col justify-between"
               >
-                {/* Corner accent */}
-                <div
-                  className="absolute top-0 right-0 w-24 h-24 rounded-bl-full opacity-0 group-hover:opacity-100 transition-all duration-500"
-                  style={{ background: `rgba(${color === '#3b82f6' ? '59,130,246' : color === '#f97316' ? '249,115,22' : color === '#22c55e' ? '34,197,94' : color === '#a855f7' ? '168,85,247' : color === '#eab308' ? '234,179,8' : '6,182,212'},0.08)` }}
-                />
+                <div>
+                  {/* Subtle number */}
+                  <div
+                    className="text-6xl font-black leading-none mb-3 opacity-5 group-hover:opacity-10 transition-opacity select-none absolute top-3 right-4 rtl:right-auto rtl:left-4"
+                    style={{ color }}
+                  >
+                    {index + 1}
+                  </div>
 
-                {/* Number */}
-                <div
-                  className="text-7xl font-black leading-none mb-4 opacity-5 group-hover:opacity-10 transition-opacity select-none absolute top-2 right-4"
-                  style={{ color }}
-                >
-                  {index + 1}
+                  {/* Icon */}
+                  <div
+                    className="w-12 h-12 rounded-xl flex items-center justify-center mb-4 transition-transform duration-300 group-hover:scale-110"
+                    style={{
+                      background: `rgba(${
+                        color === '#2563eb'
+                          ? '37,99,235'
+                          : color === '#d97706'
+                          ? '217,119,6'
+                          : color === '#059669'
+                          ? '5,150,105'
+                          : color === '#7c3aed'
+                          ? '124,58,237'
+                          : color === '#b45309'
+                          ? '180,83,9'
+                          : '8,145,178'
+                      },0.12)`,
+                    }}
+                  >
+                    <Icon className="w-6 h-6" style={{ color }} />
+                  </div>
+
+                  <h3 className="text-slate-950 font-bold text-base sm:text-lg mb-2">{item.title}</h3>
+                  <p className="text-slate-600 text-xs sm:text-sm leading-relaxed font-medium">{item.desc}</p>
                 </div>
-
-                {/* Icon */}
-                <div
-                  className="w-14 h-14 rounded-2xl flex items-center justify-center mb-5 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3"
-                  style={{
-                    background: `rgba(${color === '#3b82f6' ? '59,130,246' : color === '#f97316' ? '249,115,22' : color === '#22c55e' ? '34,197,94' : color === '#a855f7' ? '168,85,247' : color === '#eab308' ? '234,179,8' : '6,182,212'},0.15)`,
-                    border: `1px solid rgba(${color === '#3b82f6' ? '59,130,246' : color === '#f97316' ? '249,115,22' : color === '#22c55e' ? '34,197,94' : color === '#a855f7' ? '168,85,247' : color === '#eab308' ? '234,179,8' : '6,182,212'},0.3)`,
-                  }}
-                >
-                  <Icon className="w-7 h-7" style={{ color }} />
-                </div>
-
-                <h4 className="text-white font-bold text-lg mb-3">{item.title}</h4>
-                <p className="text-gray-400 text-sm leading-relaxed">{item.desc}</p>
               </motion.div>
             );
           })}

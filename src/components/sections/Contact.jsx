@@ -11,7 +11,6 @@ const Contact = () => {
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
-    // Clear error on change
     if (errors[e.target.name]) {
       setErrors((prev) => ({ ...prev, [e.target.name]: '' }));
     }
@@ -20,7 +19,6 @@ const Contact = () => {
   const handleWhatsApp = (e) => {
     e.preventDefault();
 
-    // Validate required fields
     const newErrors = {};
     if (!form.name.trim()) newErrors.name = 'Full name is required.';
     if (!form.phone.trim()) newErrors.phone = 'Phone number is required.';
@@ -31,7 +29,6 @@ const Contact = () => {
       return;
     }
 
-    // Build professionally formatted message
     const lines = [
       'Hello SK Movers,',
       '',
@@ -46,7 +43,6 @@ const Contact = () => {
     lines.push('');
     lines.push('Please contact me. Thank you.');
 
-    // Track conversion lead in GTM
     trackQuoteSubmission({
       name: form.name.trim(),
       phone: form.phone.trim(),
@@ -70,24 +66,18 @@ const Contact = () => {
       label: t.contact.phone,
       value: '+966 54 746 9226',
       href: 'tel:+966547469226',
-      color: '#f97316',
-      bg: 'rgba(249,115,22,0.12)',
     },
     {
       icon: Mail,
       label: t.contact.email,
       value: 'skmovers41@gmail.com',
       href: 'mailto:skmovers41@gmail.com',
-      color: '#3b82f6',
-      bg: 'rgba(59,130,246,0.12)',
     },
     {
       icon: MapPin,
       label: t.contact.location,
       value: t.contact.locationValue,
       href: 'https://maps.app.goo.gl/LL1CgQrLtKbwXKFF9',
-      color: '#22c55e',
-      bg: 'rgba(34,197,94,0.12)',
     },
   ];
 
@@ -95,42 +85,37 @@ const Contact = () => {
     <section
       id="contact"
       dir={dir}
-      className="relative py-20 lg:py-28 overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)' }}
+      className="relative py-14 lg:py-20 overflow-hidden bg-slate-50 border-t border-slate-200"
     >
-      {/* Background orb */}
-      <div
-        className="absolute bottom-0 left-1/3 w-96 h-96 rounded-full opacity-5 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #f97316, transparent)', filter: 'blur(80px)' }}
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-16" data-aos="fade-up">
-          <div className="section-badge mx-auto mb-4">
-            <ContactIcon className="w-3.5 h-3.5" />
-            {t.contact.badge}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Section Header */}
+        <div className="text-center mb-12 sm:mb-14" data-aos="fade-up">
+          <div className="section-badge mx-auto mb-3.5 bg-amber-100 text-amber-900 border-amber-300 font-bold">
+            <ContactIcon className="w-3.5 h-3.5 text-amber-700" />
+            <span>{t.contact?.badge || 'Contact Us'}</span>
           </div>
-          <h2 className="section-title text-white mb-4">
-            {t.contact.title}{' '}
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight mb-4">
+            {t.contact?.title}{' '}
             <span
               style={{
-                background: 'linear-gradient(135deg, #3b82f6, #60a5fa)',
+                background: 'linear-gradient(135deg, #b45309 0%, #d97706 100%)',
                 WebkitBackgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
               }}
             >
-              {t.contact.titleHighlight}
+              {t.contact?.titleHighlight}
             </span>
           </h2>
-          <p className="section-subtitle mx-auto">{t.contact.subtitle}</p>
+          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
+            {t.contact?.subtitle}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-5 gap-10">
+        <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 lg:gap-10">
           {/* Left: Contact Info + Map */}
-          <div className="lg:col-span-2 space-y-6" data-aos="fade-right">
+          <div className="lg:col-span-2 space-y-4 sm:space-y-5" data-aos="fade-right">
             {/* Contact cards */}
-            {contactInfo.map(({ icon: Icon, label, value, href, color, bg }) => (
+            {contactInfo.map(({ icon: Icon, label, value, href }) => (
               <a
                 key={label}
                 href={href}
@@ -139,69 +124,61 @@ const Contact = () => {
                 }}
                 target={href.startsWith('http') ? '_blank' : '_self'}
                 rel={href.startsWith('http') ? 'noopener noreferrer' : ''}
-                className="flex items-center gap-4 p-5 rounded-2xl transition-all hover:-translate-y-1 hover:shadow-lg group"
-                style={{
-                  background: bg,
-                  border: `1px solid rgba(${color === '#f97316' ? '249,115,22' : color === '#3b82f6' ? '59,130,246' : '34,197,94'},0.25)`,
-                }}
+                className="flex items-center gap-4 p-4 sm:p-5 rounded-2xl bg-white border border-slate-200 hover:border-amber-400 transition-all hover:-translate-y-0.5 hover:shadow-md shadow-xs group"
               >
                 <div
-                  className="w-12 h-12 rounded-xl flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform"
-                  style={{ background: `rgba(${color === '#f97316' ? '249,115,22' : color === '#3b82f6' ? '59,130,246' : '34,197,94'},0.2)` }}
+                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform bg-amber-50 border border-amber-200"
                 >
-                  <Icon className="w-6 h-6" style={{ color }} />
+                  <Icon className="w-5 h-5 text-amber-700" />
                 </div>
                 <div>
-                  <div className="text-gray-400 text-xs font-medium mb-0.5">{label}</div>
-                  <div className="text-white font-semibold text-sm" dir="ltr">{value}</div>
+                  <div className="text-slate-500 text-xs font-bold mb-0.5">{label}</div>
+                  <div className="text-slate-950 font-bold text-sm sm:text-base" dir="ltr">{value}</div>
                 </div>
               </a>
             ))}
 
             {/* Social links */}
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               <a
                 href="https://wa.me/966547469226"
                 onClick={() => trackWhatsAppClick('contact_page_social', 'Contact Page Direct Chat')}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center gap-2 p-4 rounded-2xl text-center transition-all hover:-translate-y-1 text-xs font-medium"
-                style={{ background: 'rgba(37,211,102,0.1)', border: '1px solid rgba(37,211,102,0.25)', color: '#4ade80' }}
+                className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl text-center bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50 transition-all text-xs font-bold shadow-xs"
               >
-                <FaWhatsapp className="w-6 h-6" />
-                WhatsApp
+                <FaWhatsapp className="w-5 h-5 text-emerald-600" />
+                <span>WhatsApp</span>
               </a>
               <a
                 href="https://www.facebook.com/share/19KLfzBnrE/"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center gap-2 p-4 rounded-2xl text-center transition-all hover:-translate-y-1 text-xs font-medium"
-                style={{ background: 'rgba(59,89,152,0.15)', border: '1px solid rgba(59,89,152,0.3)', color: '#60a5fa' }}
+                className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl text-center bg-white border border-blue-300 text-blue-800 hover:bg-blue-50 transition-all text-xs font-bold shadow-xs"
               >
-                <FaFacebookF className="w-6 h-6" />
-                Facebook
+                <FaFacebookF className="w-5 h-5 text-blue-600" />
+                <span>Facebook</span>
               </a>
               <a
                 href="https://maps.app.goo.gl/LL1CgQrLtKbwXKFF9"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex flex-col items-center gap-2 p-4 rounded-2xl text-center transition-all hover:-translate-y-1 text-xs font-medium"
-                style={{ background: 'rgba(234,67,53,0.1)', border: '1px solid rgba(234,67,53,0.25)', color: '#f87171' }}
+                className="flex flex-col items-center gap-1.5 p-3.5 rounded-2xl text-center bg-white border border-red-300 text-red-800 hover:bg-red-50 transition-all text-xs font-bold shadow-xs"
               >
-                <FaLocationDot className="w-6 h-6" />
-                Maps
+                <FaLocationDot className="w-5 h-5 text-red-600" />
+                <span>Maps</span>
               </a>
             </div>
 
             {/* Embedded Google Map */}
             <div
-              className="map-container rounded-2xl overflow-hidden"
-              style={{ height: '220px', border: '1px solid rgba(255,255,255,0.1)' }}
+              className="map-container rounded-2xl overflow-hidden border border-slate-300 shadow-sm"
+              style={{ height: '200px' }}
             >
               <iframe
                 src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3622.9484706956565!2d46.6752!3d24.7136!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjTCsDQyJzQ5LjAiTiA0NsKwNDAnMzAuNyJF!5e0!3m2!1sen!2ssa!4v1234567890"
                 width="100%"
-                height="220"
+                height="200"
                 style={{ border: 0 }}
                 allowFullScreen=""
                 loading="lazy"
@@ -213,26 +190,19 @@ const Contact = () => {
 
           {/* Right: Contact Form */}
           <div className="lg:col-span-3" data-aos="fade-left">
-            <div
-              className="p-8 rounded-2xl"
-              style={{
-                background: 'rgba(30,41,59,0.6)',
-                border: '1px solid rgba(59,130,246,0.15)',
-                backdropFilter: 'blur(12px)',
-              }}
-            >
-              <h4 className="text-white font-bold text-xl mb-6">Send Us a Message</h4>
+            <div className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-xl">
+              <h3 className="text-slate-950 font-black text-lg sm:text-xl mb-5">Send Us a Message</h3>
 
               <form
-                className="space-y-5"
+                className="space-y-4"
                 onSubmit={handleWhatsApp}
                 aria-label="Contact form"
                 noValidate
               >
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {/* Name */}
                   <div>
-                    <label className="block text-gray-400 text-xs font-medium mb-1.5" htmlFor="contact-name">
+                    <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="contact-name">
                       {t.contact.form.name} *
                     </label>
                     <input
@@ -242,15 +212,10 @@ const Contact = () => {
                       value={form.name}
                       onChange={handleChange}
                       placeholder={t.contact.form.placeholder.name}
-                      className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-gray-500 outline-none transition-all focus:ring-2"
-                      style={{
-                        background: 'rgba(255,255,255,0.06)',
-                        border: errors.name ? '1px solid rgba(239,68,68,0.7)' : '1px solid rgba(255,255,255,0.1)',
-                        '--tw-ring-color': errors.name ? 'rgba(239,68,68,0.4)' : 'rgba(59,130,246,0.5)',
-                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 bg-slate-50 border border-slate-300 focus:outline-none focus:bg-white focus:border-amber-500 transition-all"
                     />
                     {errors.name && (
-                      <p className="mt-1 flex items-center gap-1 text-xs text-red-400">
+                      <p className="mt-1 flex items-center gap-1 text-xs text-red-600 font-bold">
                         <AlertCircle className="w-3 h-3" /> {errors.name}
                       </p>
                     )}
@@ -258,7 +223,7 @@ const Contact = () => {
 
                   {/* Phone */}
                   <div>
-                    <label className="block text-gray-400 text-xs font-medium mb-1.5" htmlFor="contact-phone">
+                    <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="contact-phone">
                       {t.contact.form.phone} *
                     </label>
                     <input
@@ -269,15 +234,10 @@ const Contact = () => {
                       onChange={handleChange}
                       placeholder={t.contact.form.placeholder.phone}
                       dir="ltr"
-                      className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-gray-500 outline-none transition-all focus:ring-2"
-                      style={{
-                        background: 'rgba(255,255,255,0.06)',
-                        border: errors.phone ? '1px solid rgba(239,68,68,0.7)' : '1px solid rgba(255,255,255,0.1)',
-                        '--tw-ring-color': errors.phone ? 'rgba(239,68,68,0.4)' : 'rgba(59,130,246,0.5)',
-                      }}
+                      className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 bg-slate-50 border border-slate-300 focus:outline-none focus:bg-white focus:border-amber-500 transition-all"
                     />
                     {errors.phone && (
-                      <p className="mt-1 flex items-center gap-1 text-xs text-red-400">
+                      <p className="mt-1 flex items-center gap-1 text-xs text-red-600 font-bold">
                         <AlertCircle className="w-3 h-3" /> {errors.phone}
                       </p>
                     )}
@@ -286,7 +246,7 @@ const Contact = () => {
 
                 {/* Email */}
                 <div>
-                  <label className="block text-gray-400 text-xs font-medium mb-1.5" htmlFor="contact-email">
+                  <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="contact-email">
                     {t.contact.form.email}
                   </label>
                   <input
@@ -297,14 +257,13 @@ const Contact = () => {
                     onChange={handleChange}
                     placeholder={t.contact.form.placeholder.email}
                     dir="ltr"
-                    className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-gray-500 outline-none transition-all focus:ring-2 focus:ring-blue-500/50"
-                    style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)' }}
+                    className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 bg-slate-50 border border-slate-300 focus:outline-none focus:bg-white focus:border-amber-500 transition-all"
                   />
                 </div>
 
                 {/* Service */}
                 <div>
-                  <label className="block text-gray-400 text-xs font-medium mb-1.5" htmlFor="contact-service">
+                  <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="contact-service">
                     {t.contact.form.service}
                   </label>
                   <select
@@ -312,19 +271,18 @@ const Contact = () => {
                     name="service"
                     value={form.service}
                     onChange={handleChange}
-                    className="w-full px-4 py-3 rounded-xl text-sm text-white outline-none transition-all focus:ring-2 focus:ring-blue-500/50"
-                    style={{ background: 'rgba(15,23,42,0.8)', border: '1px solid rgba(255,255,255,0.1)' }}
+                    className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-900 bg-slate-50 border border-slate-300 focus:outline-none focus:bg-white focus:border-amber-500 transition-all font-medium"
                   >
-                    <option value="" className="bg-gray-900">{t.contact.form.placeholder.service}</option>
+                    <option value="" className="bg-white">{t.contact.form.placeholder.service}</option>
                     {services.map((s) => (
-                      <option key={s} value={s} className="bg-gray-900">{s}</option>
+                      <option key={s} value={s} className="bg-white">{s}</option>
                     ))}
                   </select>
                 </div>
 
                 {/* Message */}
                 <div>
-                  <label className="block text-gray-400 text-xs font-medium mb-1.5" htmlFor="contact-message">
+                  <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="contact-message">
                     {t.contact.form.message} *
                   </label>
                   <textarea
@@ -334,35 +292,26 @@ const Contact = () => {
                     value={form.message}
                     onChange={handleChange}
                     placeholder={t.contact.form.placeholder.message}
-                    className="w-full px-4 py-3 rounded-xl text-sm text-white placeholder-gray-500 outline-none transition-all focus:ring-2 resize-none"
-                    style={{
-                      background: 'rgba(255,255,255,0.06)',
-                      border: errors.message ? '1px solid rgba(239,68,68,0.7)' : '1px solid rgba(255,255,255,0.1)',
-                      '--tw-ring-color': errors.message ? 'rgba(239,68,68,0.4)' : 'rgba(59,130,246,0.5)',
-                    }}
+                    className="w-full px-3.5 py-2.5 rounded-xl text-xs sm:text-sm text-slate-900 placeholder-slate-400 bg-slate-50 border border-slate-300 focus:outline-none focus:bg-white focus:border-amber-500 transition-all resize-none"
                   />
                   {errors.message && (
-                    <p className="mt-1 flex items-center gap-1 text-xs text-red-400">
+                    <p className="mt-1 flex items-center gap-1 text-xs text-red-600 font-bold">
                       <AlertCircle className="w-3 h-3" /> {errors.message}
                     </p>
                   )}
                 </div>
 
-                {/* WhatsApp Submit */}
+                {/* WhatsApp Submit Button */}
                 <button
                   type="submit"
                   id="whatsapp-submit-btn"
-                  className="w-full flex items-center justify-center gap-2.5 py-4 rounded-xl font-bold text-white transition-all hover:scale-[1.02] hover:shadow-xl active:scale-[0.98]"
-                  style={{
-                    background: 'linear-gradient(135deg, #128C7E 0%, #25D366 60%, #2ecc71 100%)',
-                    boxShadow: '0 4px 24px rgba(37,211,102,0.45)',
-                  }}
+                  className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-500 transition-all shadow-md shadow-emerald-700/20 border border-emerald-400/30 cursor-pointer active:scale-[0.98]"
                 >
-                  <FaWhatsapp className="w-5 h-5" />
-                  Send via WhatsApp
+                  <FaWhatsapp className="w-4 h-4" />
+                  <span>Send via WhatsApp</span>
                 </button>
 
-                <p className="text-gray-500 text-xs text-center">
+                <p className="text-slate-500 text-xs text-center font-medium">
                   * Clicking the button will open WhatsApp with your details pre-filled.
                 </p>
               </form>

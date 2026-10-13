@@ -20,7 +20,7 @@ const BackToTop = () => {
           whileHover={{ scale: 1.1, y: -3 }}
           whileTap={{ scale: 0.95 }}
           onClick={scrollToTop}
-          className="fixed bottom-28 right-5 z-50 w-12 h-12 rounded-full flex items-center justify-center shadow-lg cursor-pointer"
+          className="fixed bottom-20 md:bottom-28 right-4 md:right-6 z-30 w-11 h-11 md:w-12 md:h-12 rounded-full flex items-center justify-center shadow-lg cursor-pointer"
           style={{
             background: 'linear-gradient(135deg, #1e40af 0%, #3b82f6 100%)',
             boxShadow: '0 4px 20px rgba(59, 130, 246, 0.4)',

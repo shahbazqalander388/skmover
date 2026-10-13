@@ -10,80 +10,59 @@ const ContactCTA = () => {
   return (
     <section
       dir={dir}
-      className="relative py-20 overflow-hidden"
-      style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #1e40af 50%, #0f172a 100%)' }}
+      className="relative py-12 lg:py-16 overflow-hidden bg-white"
     >
-      {/* Background decorations */}
-      <div
-        className="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none"
-        style={{
-          backgroundImage: `radial-gradient(circle at 20% 50%, rgba(249,115,22,0.6) 0%, transparent 50%),
-                           radial-gradient(circle at 80% 50%, rgba(59,130,246,0.6) 0%, transparent 50%)`,
-        }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.03]"
-        style={{
-          backgroundImage: `linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px),
-                           linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px)`,
-          backgroundSize: '40px 40px',
-        }}
-      />
-
-      <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-        <div data-aos="fade-up">
-          <div
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-semibold text-orange-300 mb-6"
-            style={{ background: 'rgba(249,115,22,0.15)', border: '1px solid rgba(249,115,22,0.3)' }}
-          >
-            <Truck className="w-4 h-4 text-orange-400" />
+      <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center z-10">
+        <div
+          data-aos="fade-up"
+          className="p-8 sm:p-12 rounded-3xl border border-amber-300 shadow-2xl"
+          style={{
+            background: 'linear-gradient(135deg, #c29016 0%, #dfb743 35%, #f6d860 65%, #c29016 100%)',
+          }}
+        >
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-bold text-slate-950 bg-white/40 border border-white/60 mb-5 shadow-xs">
+            <Truck className="w-3.5 h-3.5 text-slate-950" />
             <span>Available 24/7 – Saudi Arabia</span>
           </div>
 
-          <h2
-            className="text-3xl sm:text-4xl lg:text-5xl font-black text-white mb-5 leading-tight"
-            style={{ textShadow: '0 2px 30px rgba(0,0,0,0.3)' }}
-          >
-            {t.cta.title}
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 mb-4 leading-tight tracking-tight">
+            {t.cta?.title}
           </h2>
-          <p className="text-blue-200 text-base sm:text-lg max-w-2xl mx-auto mb-10 leading-relaxed">
-            {t.cta.subtitle}
+          <p className="text-slate-900 text-sm sm:text-base max-w-2xl mx-auto mb-8 leading-relaxed font-bold">
+            {t.cta?.subtitle}
           </p>
 
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+            {/* Call Now Button */}
             <a
               href="tel:+966547469226"
               onClick={() => trackPhoneClick('contact_cta_banner')}
-              className="flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white transition-all hover:scale-105 hover:-translate-y-1 w-full sm:w-auto justify-center"
-              style={{
-                background: 'linear-gradient(135deg, #f97316, #fb923c)',
-                boxShadow: '0 8px 30px rgba(249,115,22,0.4)',
-              }}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm text-white bg-slate-950 hover:bg-slate-900 shadow-xl transition-all hover:scale-105 active:scale-95"
             >
-              <Phone className="w-5 h-5" />
-              {t.cta.callNow}
+              <Phone className="w-4 h-4 text-amber-300" />
+              <span>{t.cta?.callNow || 'Call Now'}</span>
             </a>
+
+            {/* Emerald Green WhatsApp CTA */}
             <a
               href="https://wa.me/966547469226"
               onClick={() => trackWhatsAppClick('contact_cta_banner', 'Banner Relocation Inquiry')}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white transition-all hover:scale-105 hover:-translate-y-1 w-full sm:w-auto justify-center"
-              style={{
-                background: '#25D366',
-                boxShadow: '0 8px 30px rgba(37,211,102,0.35)',
-              }}
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm text-white bg-emerald-600 hover:bg-emerald-500 shadow-xl border border-emerald-400/40 transition-all hover:scale-105 active:scale-95"
             >
-              <FaWhatsapp className="w-5 h-5" />
-              {t.cta.whatsapp}
+              <FaWhatsapp className="w-4 h-4" />
+              <span>{t.cta?.whatsapp || 'WhatsApp'}</span>
             </a>
+
+            {/* Quote Link */}
             <Link
               to="/contact"
-              className="flex items-center gap-2 px-8 py-4 rounded-xl font-bold text-white transition-all hover:scale-105 hover:-translate-y-1 border-2 border-white/30 hover:border-white/60 hover:bg-white/10 w-full sm:w-auto justify-center"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm text-slate-950 bg-white hover:bg-slate-100 shadow-md transition-all hover:scale-105 active:scale-95"
             >
-              <FileText className="w-5 h-5" />
-              {t.cta.freeQuote}
-              <ArrowRight className="w-4 h-4" />
+              <FileText className="w-4 h-4 text-slate-950" />
+              <span>{t.cta?.freeQuote || 'Request Quote'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
         </div>

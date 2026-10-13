@@ -13,35 +13,22 @@ const Testimonials = () => {
     <section
       id="testimonials"
       dir={dir}
-      className="relative py-20 lg:py-28 overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #0f172a 0%, #0a1628 100%)' }}
+      className="relative py-16 lg:py-24 bg-white overflow-hidden border-b border-slate-100"
     >
-      {/* Background decoration */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full opacity-5 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #f97316, transparent)', filter: 'blur(80px)' }}
-      />
-
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Header */}
-        <div className="text-center mb-16" data-aos="fade-up">
-          <div className="section-badge mx-auto mb-4">
+        <div className="text-center mb-14" data-aos="fade-up">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300/60 text-xs font-bold uppercase tracking-wider mx-auto mb-3">
             <MessageSquare className="w-3.5 h-3.5" />
             {t.testimonials.badge}
           </div>
-          <h2 className="section-title text-white mb-4">
+          <h2 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight mb-4">
             {t.testimonials.title}{' '}
-            <span
-              style={{
-                background: 'linear-gradient(135deg, #f97316, #fb923c)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
+            <span className="text-amber-600">
               {t.testimonials.titleHighlight}
             </span>
           </h2>
-          <p className="section-subtitle mx-auto">{t.testimonials.subtitle}</p>
+          <p className="text-slate-600 text-base max-w-2xl mx-auto font-medium">{t.testimonials.subtitle}</p>
         </div>
 
         {/* Swiper Carousel */}
@@ -64,52 +51,42 @@ const Testimonials = () => {
           >
             {t.testimonials.items.map((item, index) => (
               <SwiperSlide key={index}>
-                <div
-                  className="relative p-7 rounded-2xl h-full flex flex-col gap-5 group hover:-translate-y-2 transition-all duration-300"
-                  style={{
-                    background: 'rgba(30,41,59,0.6)',
-                    border: '1px solid rgba(59,130,246,0.15)',
-                    backdropFilter: 'blur(12px)',
-                    minHeight: '260px',
-                  }}
-                >
+                <div className="relative p-7 rounded-2xl h-full flex flex-col gap-4 bg-white border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-300 transition-all duration-300 min-h-[260px]">
                   {/* Quote icon */}
                   <div
-                    className="absolute top-5 right-5 opacity-20 group-hover:opacity-40 transition-opacity"
+                    className="absolute top-5 right-5 text-amber-500/20"
                     aria-hidden="true"
                   >
-                    <Quote className="w-8 h-8 text-blue-400" />
+                    <Quote className="w-8 h-8" />
                   </div>
 
                   {/* Stars */}
                   <div className="flex gap-1">
                     {[...Array(item.rating)].map((_, i) => (
-                      <Star key={i} className="w-4 h-4 text-yellow-400 fill-current" />
+                      <Star key={i} className="w-4 h-4 text-amber-500 fill-current" />
                     ))}
                   </div>
 
                   {/* Review text */}
-                  <p className="text-gray-300 text-sm leading-relaxed flex-1 italic">"{item.text}"</p>
+                  <p className="text-slate-700 text-sm leading-relaxed flex-1 italic font-medium">"{item.text}"</p>
 
                   {/* Author */}
-                  <div className="flex items-center gap-3 pt-4 border-t border-white/10">
+                  <div className="flex items-center gap-3 pt-4 border-t border-slate-100">
                     {/* Avatar */}
                     <div
-                      className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
-                      style={{ background: 'linear-gradient(135deg, #1e40af, #3b82f6)' }}
+                      className="w-10 h-10 rounded-full flex items-center justify-center text-slate-950 font-black text-sm flex-shrink-0 bg-gradient-to-br from-amber-300 to-amber-500 shadow-sm"
                     >
                       {item.name.charAt(0)}
                     </div>
                     <div>
-                      <div className="text-white font-semibold text-sm">{item.name}</div>
-                      <div className="text-gray-400 text-xs flex items-center gap-1">
+                      <div className="text-slate-900 font-bold text-sm">{item.name}</div>
+                      <div className="text-slate-500 text-xs flex items-center gap-1 font-medium">
                         <span>📍</span>
                         {item.location}
                       </div>
                     </div>
                     <div
-                      className="ms-auto text-xs font-bold px-2 py-1 rounded-full"
-                      style={{ background: 'rgba(249,115,22,0.15)', color: '#fb923c' }}
+                      className="ms-auto text-xs font-bold px-2 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200"
                     >
                       Verified ✓
                     </div>

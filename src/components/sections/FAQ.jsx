@@ -1,41 +1,41 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Plus, Minus, HelpCircle, Phone } from 'lucide-react';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { useLanguage } from '../../context/LanguageContext';
+import { trackWhatsAppClick } from '../../utils/gtm';
 
 const FAQ = () => {
-  const { t, dir } = useLanguage();
+  const { t, dir, language } = useLanguage();
   const [openIndex, setOpenIndex] = useState(null);
 
   const toggle = (i) => setOpenIndex(openIndex === i ? null : i);
+
+  const isAr = language === 'ar';
+  const isUr = language === 'ur';
 
   return (
     <section
       id="faq"
       dir={dir}
-      className="relative py-20 lg:py-28 overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)' }}
+      className="relative py-14 lg:py-20 overflow-hidden bg-white"
     >
-      {/* Background decoration */}
-      <div
-        className="absolute top-0 right-0 w-80 h-80 rounded-full opacity-5 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #3b82f6, transparent)', filter: 'blur(60px)' }}
-      />
-
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="text-center mb-16" data-aos="fade-up">
-          <div className="section-badge mx-auto mb-4">
-            <HelpCircle className="w-3.5 h-3.5" />
-            {t.faq.badge}
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Preserved SEO Section Header */}
+        <div className="text-center mb-12 sm:mb-14" data-aos="fade-up">
+          <div className="section-badge mx-auto mb-3.5 bg-amber-100 text-amber-900 border-amber-300 font-bold">
+            <HelpCircle className="w-3.5 h-3.5 text-amber-700" />
+            <span>{t.faq?.badge || 'FAQ'}</span>
           </div>
-          <h2 className="section-title text-white mb-4">
+          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight mb-4">
             Frequently Asked Questions About Moving in Riyadh
           </h2>
-          <p className="section-subtitle mx-auto">{t.faq.subtitle}</p>
+          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
+            {t.faq?.subtitle}
+          </p>
         </div>
 
-        {/* Accordion */}
+        {/* Clean Light Accordion */}
         <div className="space-y-3">
           {t.faq.items.map((item, index) => {
             const isOpen = openIndex === index;
@@ -44,47 +44,43 @@ const FAQ = () => {
               <div
                 key={index}
                 data-aos="fade-up"
-                data-aos-delay={index * 40}
-                className="overflow-hidden rounded-2xl transition-all duration-200"
-                style={{
-                  background: isOpen ? 'rgba(30,64,175,0.12)' : 'rgba(255,255,255,0.03)',
-                  border: isOpen ? '1px solid rgba(59,130,246,0.35)' : '1px solid rgba(255,255,255,0.07)',
-                }}
+                data-aos-delay={index * 30}
+                className={`overflow-hidden rounded-2xl transition-all duration-200 ${
+                  isOpen
+                    ? 'bg-amber-50/50 border border-amber-300 shadow-sm'
+                    : 'bg-slate-50 border border-slate-200 hover:border-slate-300'
+                }`}
               >
                 <button
                   onClick={() => toggle(index)}
-                  className="w-full flex items-center justify-between gap-4 p-6 text-left group"
+                  className="w-full flex items-center justify-between gap-4 p-5 sm:p-6 text-left rtl:text-right group cursor-pointer"
                   aria-expanded={isOpen}
                   aria-controls={`faq-answer-${index}`}
                   id={`faq-question-${index}`}
                 >
-                  <div className="flex items-center gap-3 flex-1">
+                  <div className="flex items-center gap-3.5 flex-1">
                     <div
-                      className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-sm font-bold transition-all duration-200"
-                      style={{
-                        background: isOpen ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.05)',
-                        color: isOpen ? '#60a5fa' : '#64748b',
-                      }}
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-xs font-bold transition-all duration-200 ${
+                        isOpen
+                          ? 'bg-amber-200 text-amber-900 border border-amber-300'
+                          : 'bg-white border border-slate-200 text-slate-700'
+                      }`}
                     >
                       {index + 1}
                     </div>
-                    <span
-                      className="font-semibold text-sm sm:text-base transition-colors duration-200"
-                      style={{ color: isOpen ? '#e2e8f0' : '#94a3b8' }}
-                    >
+                    <span className="font-bold text-sm sm:text-base text-slate-950">
                       {item.q}
                     </span>
                   </div>
                   <div
-                    className="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-200"
-                    style={{
-                      background: isOpen ? 'rgba(59,130,246,0.2)' : 'rgba(255,255,255,0.05)',
-                    }}
+                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-200 ${
+                      isOpen ? 'bg-amber-100 text-amber-800' : 'bg-white border border-slate-200 text-slate-600'
+                    }`}
                   >
                     {isOpen ? (
-                      <Minus className="w-4 h-4 text-blue-400" />
+                      <Minus className="w-4 h-4 text-amber-700" />
                     ) : (
-                      <Plus className="w-4 h-4 text-gray-400" />
+                      <Plus className="w-4 h-4 text-slate-600" />
                     )}
                   </div>
                 </button>
@@ -96,14 +92,14 @@ const FAQ = () => {
                       initial={{ height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
                       exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: 'easeInOut' }}
+                      transition={{ duration: 0.25, ease: 'easeInOut' }}
                       id={`faq-answer-${index}`}
                       role="region"
                       aria-labelledby={`faq-question-${index}`}
                     >
-                      <div className="px-6 pb-6">
-                        <div className="w-full h-px mb-4" style={{ background: 'rgba(59,130,246,0.15)' }} />
-                        <p className="text-gray-400 text-sm leading-relaxed">{item.a}</p>
+                      <div className="px-5 sm:px-6 pb-5 sm:pb-6">
+                        <div className="w-full h-px mb-3.5 bg-amber-200/80" />
+                        <p className="text-slate-700 text-xs sm:text-sm leading-relaxed font-medium">{item.a}</p>
                       </div>
                     </motion.div>
                   )}
@@ -113,24 +109,39 @@ const FAQ = () => {
           })}
         </div>
 
-        {/* Still have questions */}
+        {/* Still Have Questions Box */}
         <div
-          className="mt-12 text-center p-8 rounded-2xl"
+          className="mt-10 sm:mt-12 text-center p-6 sm:p-8 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm"
           data-aos="fade-up"
-          style={{
-            background: 'linear-gradient(135deg, rgba(30,64,175,0.15) 0%, rgba(249,115,22,0.1) 100%)',
-            border: '1px solid rgba(59,130,246,0.2)',
-          }}
         >
-          <HelpCircle className="w-10 h-10 text-blue-400 mx-auto mb-3 opacity-70" />
-          <h4 className="text-white font-bold text-lg mb-2">{t.faq.stillHaveQuestions}</h4>
-          <p className="text-gray-400 text-sm mb-5">
-            We're here to help. Call or WhatsApp us anytime.
+          <HelpCircle className="w-9 h-9 text-amber-600 mx-auto mb-2.5 opacity-90" />
+          <h3 className="text-slate-950 font-black text-lg mb-1.5">{t.faq.stillHaveQuestions}</h3>
+          <p className="text-slate-600 text-xs sm:text-sm mb-5 font-medium">
+            {isAr
+              ? 'فريقنا متاح للإجابة على استفساراتكم وتقديم عرض سعر دقيق مجاناً.'
+              : isUr
+              ? 'ہماری ٹیم آپ کی رہنمائی کے لیے ہر وقت تیار ہے۔'
+              : 'Our team is ready to answer any questions and provide a customized quote.'}
           </p>
-          <a href="tel:+966547469226" className="btn-primary inline-flex">
-            <Phone className="w-4 h-4" />
-            {t.faq.contactUs}
-          </a>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <a
+              href="tel:+966547469226"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-950 hover:bg-slate-900 transition-all shadow-sm"
+            >
+              <Phone className="w-3.5 h-3.5 text-amber-300" />
+              <span>{t.faq?.contactUs || 'Call Us'}</span>
+            </a>
+            <a
+              href="https://wa.me/966547469226"
+              onClick={() => trackWhatsAppClick('faq_box', 'FAQ WhatsApp Inquiry')}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition-all shadow-sm"
+            >
+              <FaWhatsapp className="w-3.5 h-3.5" />
+              <span>WhatsApp</span>
+            </a>
+          </div>
         </div>
       </div>
     </section>

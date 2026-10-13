@@ -3,7 +3,6 @@ import { HelmetProvider } from 'react-helmet-async';
 import { LanguageProvider } from './context/LanguageContext';
 
 import { lazy, Suspense } from 'react';
-import LoadingScreen from './components/ui/LoadingScreen';
 import ScrollToTop from './components/ui/ScrollToTop';
 import usePageTracking from './hooks/usePageTracking';
 
@@ -32,7 +31,7 @@ function App() {
         <BrowserRouter>
           <ScrollToTop />
           <RouteTracker />
-          <Suspense fallback={<LoadingScreen isLoading={true} />}>
+          <Suspense fallback={<div className="min-h-screen bg-white" />}>
             <Routes>
               <Route path="/" element={<Home />} />
               <Route path="/home" element={<Home />} />

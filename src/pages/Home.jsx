@@ -1,8 +1,7 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import AOS from 'aos';
 import Layout from '../components/layout/Layout';
 import Hero from '../components/sections/Hero';
-import LoadingScreen from '../components/ui/LoadingScreen';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
 import { PAGES } from '../seo/seoConfig';
@@ -22,8 +21,6 @@ const Contact = lazy(() => import('../components/sections/Contact'));
 const ContactCTA = lazy(() => import('../components/sections/ContactCTA'));
 
 const Home = () => {
-  const [isLoading, setIsLoading] = useState(true);
-
   useEffect(() => {
     // Initialize AOS animations
     AOS.init({
@@ -32,13 +29,6 @@ const Home = () => {
       easing: 'ease-out-cubic',
       offset: 50,
     });
-
-    // Reduce artificial loading delay to improve LCP/FCP metrics
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 300);
-
-    return () => clearTimeout(timer);
   }, []);
 
   const page = PAGES.home;
@@ -53,7 +43,6 @@ const Home = () => {
       />
       <JsonLd data={homeSchemas()} />
 
-      <LoadingScreen isLoading={isLoading} />
       <Layout>
         <>
           <Hero />

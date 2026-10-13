@@ -1,92 +1,78 @@
 import { Link } from 'react-router-dom';
-import { CheckCircle2, Users, MapPin, Award } from 'lucide-react';
+import { CheckCircle2, Award, ShieldCheck, Clock, Sparkles } from 'lucide-react';
 import { FaTruckFast, FaBoxesPacking, FaHouse, FaBuilding, FaStar } from 'react-icons/fa6';
 import { useLanguage } from '../../context/LanguageContext';
 
 const About = () => {
-  const { t, dir } = useLanguage();
+  const { t, dir, language } = useLanguage();
+
+  const isAr = language === 'ar';
+  const isUr = language === 'ur';
 
   const features = [
-    { icon: CheckCircle2, text: t.about.feature1, color: '#3b82f6' },
-    { icon: CheckCircle2, text: t.about.feature2, color: '#f97316' },
-    { icon: CheckCircle2, text: t.about.feature3, color: '#22c55e' },
-    { icon: CheckCircle2, text: t.about.feature4, color: '#a855f7' },
+    { icon: CheckCircle2, text: t.about.feature1, color: '#2563eb' },
+    { icon: CheckCircle2, text: t.about.feature2, color: '#d97706' },
+    { icon: CheckCircle2, text: t.about.feature3, color: '#059669' },
+    { icon: CheckCircle2, text: t.about.feature4, color: '#7c3aed' },
   ];
 
-  const quickStats = [
-    { icon: Award, value: '5+', label: t.about.yearsExp, color: '#f97316' },
-    { icon: Users, value: '500+', label: t.about.happyClients, color: '#3b82f6' },
-    { icon: MapPin, value: '6', label: t.about.citiesCovered, color: '#22c55e' },
+  const trustHighlights = [
+    { icon: ShieldCheck, title: isAr ? 'ضمان شامل' : isUr ? 'مکمل حفاظت' : 'Full Protection', desc: isAr ? 'حماية تامة للأثاث' : isUr ? 'سامان کی گارنٹی' : 'Zero Breakage' },
+    { icon: Clock, title: isAr ? 'التزام بالمواعيد' : isUr ? 'وقت کی پابندی' : 'Punctual Dispatch', desc: isAr ? 'وصول بالوقت المحدد' : isUr ? 'بر وقت ترسیل' : 'On-Time Delivery' },
+    { icon: Sparkles, title: isAr ? 'فنيون محترفون' : isUr ? 'ماہر کارپینٹرز' : 'Expert Crew', desc: isAr ? 'نجارون متخصصون' : isUr ? 'تربیت یافتہ ٹیم' : 'Skilled Handlers' },
   ];
 
   const serviceHighlights = [
-    { icon: FaTruckFast, label: 'Moving', color: '#3b82f6' },
-    { icon: FaBoxesPacking, label: 'Packing', color: '#f97316' },
-    { icon: FaHouse, label: 'House Shifting', color: '#22c55e' },
-    { icon: FaBuilding, label: 'Office Relocation', color: '#a855f7' },
+    { icon: FaTruckFast, label: isAr ? 'نقل سريع' : isUr ? 'منتقلی' : 'Fast Moving', color: '#2563eb' },
+    { icon: FaBoxesPacking, label: isAr ? 'تغليف آمن' : isUr ? 'پیکنگ' : 'Safe Packing', color: '#d97706' },
+    { icon: FaHouse, label: isAr ? 'نقل منازل' : isUr ? 'گھر کی شفٹنگ' : 'House Shifting', color: '#059669' },
+    { icon: FaBuilding, label: isAr ? 'نقل مكاتب' : isUr ? 'دفتر کی منتقلی' : 'Office Moving', color: '#7c3aed' },
   ];
 
   return (
     <section
       id="about"
       dir={dir}
-      className="relative py-20 lg:py-28 overflow-hidden"
-      style={{ background: 'linear-gradient(180deg, #0f172a 0%, #1e293b 50%, #0f172a 100%)' }}
+      className="relative py-14 lg:py-20 overflow-hidden bg-white"
     >
-      {/* Background decoration */}
-      <div
-        className="absolute top-0 right-0 w-96 h-96 rounded-full opacity-10 pointer-events-none"
-        style={{ background: 'radial-gradient(circle, #3b82f6, transparent)', filter: 'blur(80px)' }}
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-20 items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-16 items-center">
           {/* Visual Side */}
-          <div
-            data-aos="fade-right"
-            data-aos-duration="800"
-            className="relative"
-          >
-            {/* Main card */}
-            <div
-              className="relative rounded-3xl overflow-hidden p-8"
-              style={{
-                background: 'linear-gradient(135deg, rgba(30,64,175,0.2) 0%, rgba(59,130,246,0.1) 100%)',
-                border: '1px solid rgba(59,130,246,0.25)',
-              }}
-            >
+          <div data-aos="fade-right" data-aos-duration="800" className="relative">
+            {/* Main visual card */}
+            <div className="relative rounded-3xl overflow-hidden p-6 sm:p-8 bg-slate-50 border border-slate-200 shadow-xl">
               {/* Icon grid */}
-              <div className="grid grid-cols-2 gap-4 mb-8">
+              <div className="grid grid-cols-2 gap-3.5 mb-6">
                 {serviceHighlights.map(({ icon: Icon, label, color }) => (
                   <div
                     key={label}
-                    className="flex flex-col items-center gap-3 p-5 rounded-2xl transition-all hover:scale-105 cursor-default group"
-                    style={{
-                      background: 'rgba(255,255,255,0.05)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                    }}
+                    className="flex flex-col items-center gap-2.5 p-4 rounded-2xl bg-white border border-slate-200 hover:border-slate-300 transition-all hover:scale-102 cursor-default shadow-xs group"
                   >
                     <div
-                      className="w-12 h-12 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
-                      style={{ background: `rgba(${color === '#3b82f6' ? '59,130,246' : color === '#f97316' ? '249,115,22' : color === '#22c55e' ? '34,197,94' : '168,85,247'},0.15)` }}
+                      className="w-11 h-11 rounded-xl flex items-center justify-center transition-transform group-hover:scale-110"
+                      style={{
+                        background: `rgba(${
+                          color === '#2563eb' ? '37,99,235' : color === '#d97706' ? '217,119,6' : color === '#059669' ? '5,150,105' : '124,58,237'
+                        },0.12)`,
+                      }}
                     >
-                      <Icon className="w-6 h-6" style={{ color }} />
+                      <Icon className="w-5 h-5" style={{ color }} />
                     </div>
-                    <span className="text-xs text-gray-300 font-medium text-center">{label}</span>
+                    <span className="text-xs text-slate-900 font-bold text-center">{label}</span>
                   </div>
                 ))}
               </div>
 
-              {/* Quick stats inside card */}
-              <div className="grid grid-cols-3 gap-3">
-                {quickStats.map(({ icon: Icon, value, label, color }) => (
+              {/* Trust highlights */}
+              <div className="grid grid-cols-3 gap-2.5">
+                {trustHighlights.map(({ icon: Icon, title, desc }) => (
                   <div
-                    key={label}
-                    className="text-center p-3 rounded-xl"
-                    style={{ background: 'rgba(255,255,255,0.04)' }}
+                    key={title}
+                    className="text-center p-3 rounded-xl bg-white border border-slate-200 shadow-xs"
                   >
-                    <div className="text-2xl font-black mb-0.5" style={{ color }}>{value}</div>
-                    <div className="text-[10px] text-gray-400 leading-tight">{label}</div>
+                    <Icon className="w-4 h-4 text-amber-600 mx-auto mb-1.5" />
+                    <div className="text-xs font-bold text-slate-900 mb-0.5">{title}</div>
+                    <div className="text-[10px] text-slate-600 font-medium leading-tight">{desc}</div>
                   </div>
                 ))}
               </div>
@@ -94,29 +80,28 @@ const About = () => {
 
             {/* Floating badge */}
             <div
-              className="absolute -top-4 -right-4 px-4 py-2.5 rounded-2xl text-sm font-bold text-white shadow-xl flex items-center gap-1.5"
+              className="absolute -top-3.5 -right-2 rtl:-right-auto rtl:-left-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold text-slate-950 shadow-lg flex items-center gap-1.5 border border-amber-300"
               style={{
-                background: 'linear-gradient(135deg, #f97316, #fb923c)',
-                boxShadow: '0 8px 30px rgba(249,115,22,0.4)',
+                background: 'linear-gradient(135deg, #dfb743 0%, #f6d860 100%)',
               }}
             >
-              <FaStar className="w-4 h-4 text-yellow-300" />
+              <FaStar className="w-3.5 h-3.5 text-amber-900" />
               <span>Saudi Arabia's #1 Movers</span>
             </div>
           </div>
 
           {/* Content Side */}
           <div data-aos="fade-left" data-aos-duration="800">
-            <div className="section-badge mb-4">
-              <Award className="w-3.5 h-3.5" />
-              {t.about.badge}
+            <div className="section-badge mb-3.5 bg-amber-100 text-amber-900 border-amber-300 font-bold">
+              <Award className="w-3.5 h-3.5 text-amber-700" />
+              <span>{t.about.badge}</span>
             </div>
 
-            <h2 className="section-title text-white mb-6">
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight mb-5 leading-tight">
               {t.about.title}{' '}
               <span
                 style={{
-                  background: 'linear-gradient(135deg, #3b82f6, #60a5fa)',
+                  background: 'linear-gradient(135deg, #b45309 0%, #d97706 100%)',
                   WebkitBackgroundClip: 'text',
                   WebkitTextFillColor: 'transparent',
                 }}
@@ -125,29 +110,29 @@ const About = () => {
               </span>
             </h2>
 
-            <p className="section-subtitle mb-5">{t.about.description1}</p>
-            <p className="section-subtitle mb-8">{t.about.description2}</p>
+            <p className="text-slate-700 text-base leading-relaxed mb-4 font-medium">
+              {t.about.description1}
+            </p>
+            <p className="text-slate-600 text-sm sm:text-base leading-relaxed mb-6 font-medium">
+              {t.about.description2}
+            </p>
 
             {/* Features grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-10">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-8">
               {features.map(({ icon: Icon, text, color }) => (
                 <div
                   key={text}
-                  className="flex items-center gap-3 p-3.5 rounded-xl"
-                  style={{
-                    background: 'rgba(255,255,255,0.03)',
-                    border: '1px solid rgba(255,255,255,0.08)',
-                  }}
+                  className="flex items-center gap-2.5 p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800 font-semibold"
                 >
-                  <Icon className="w-5 h-5 flex-shrink-0" style={{ color }} />
-                  <span className="text-gray-300 text-sm font-medium">{text}</span>
+                  <Icon className="w-4 h-4 shrink-0" style={{ color }} />
+                  <span className="text-xs sm:text-sm">{text}</span>
                 </div>
               ))}
             </div>
 
             <Link
               to="/about"
-              className="btn-primary inline-flex"
+              className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl font-bold text-sm text-white bg-slate-950 hover:bg-slate-900 shadow-md transition-all hover:scale-105"
             >
               {t.about.learnMore}
             </Link>
