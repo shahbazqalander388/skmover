@@ -159,7 +159,7 @@ const Navbar = () => {
         initial={{ y: -80 }}
         animate={{ y: 0 }}
         transition={{ duration: 0.45, ease: 'easeOut' }}
-        className="sticky top-0 left-0 right-0 z-40 transition-all duration-300"
+        className="sticky top-0 left-0 right-0 z-50 transition-all duration-300 w-full"
         style={{
           background: scrolled
             ? 'linear-gradient(135deg, #b8860b 0%, #d4af37 35%, #facc15 65%, #b8860b 100%)'
@@ -171,18 +171,17 @@ const Navbar = () => {
         role="banner"
       >
         {/* Top Info Bar: Call Number & Email Display */}
-        <div className="border-b border-black/10 py-1.5 px-3 sm:px-6 lg:px-8 bg-black/[0.04]">
-          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 sm:gap-4 text-xs">
-            {/* Phone Number & Email Links */}
+        <div className="border-b border-black/10 py-1 px-3 sm:px-6 lg:px-8 bg-black/[0.04]">
+          <div className="max-w-7xl mx-auto flex items-center justify-between gap-2 text-xs">
+            {/* Phone Number Link */}
             <div className="flex items-center gap-3 sm:gap-6 flex-wrap text-[11px] sm:text-xs">
-              {/* Call Number */}
               <a
                 href="tel:+966547469226"
                 onClick={() => trackPhoneClick('top_navbar')}
                 className="inline-flex items-center gap-1.5 text-slate-950 hover:text-black transition-transform active:scale-95 group shrink-0"
                 aria-label="Call SK Movers at +966 54 746 9226"
               >
-                <span className="w-5 h-5 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 shadow-sm group-hover:bg-slate-900">
+                <span className="w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 shadow-xs group-hover:bg-slate-900">
                   <Phone className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                 </span>
                 <span dir="ltr" className="tracking-wide font-black text-slate-950">
@@ -190,13 +189,13 @@ const Navbar = () => {
                 </span>
               </a>
 
-              {/* Email Address */}
+              {/* Email Address - hidden on mobile to prevent wrapping */}
               <a
                 href="mailto:skmovers41@gmail.com"
-                className="inline-flex items-center gap-1.5 text-slate-950 hover:text-black transition-transform active:scale-95 group shrink-0"
+                className="hidden sm:inline-flex items-center gap-1.5 text-slate-950 hover:text-black transition-transform active:scale-95 group shrink-0"
                 aria-label="Email SK Movers at skmovers41@gmail.com"
               >
-                <span className="w-5 h-5 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 shadow-sm group-hover:bg-slate-900">
+                <span className="w-4.5 h-4.5 sm:w-5 sm:h-5 rounded-full bg-slate-950 text-amber-300 flex items-center justify-center shrink-0 shadow-xs group-hover:bg-slate-900">
                   <Mail className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
                 </span>
                 <span className="font-bold text-slate-950">
@@ -205,16 +204,16 @@ const Navbar = () => {
               </a>
             </div>
 
-            {/* 24/7 Service Badge (Desktop) */}
-            <div className="hidden md:flex items-center gap-2 text-slate-950 font-bold text-xs shrink-0">
-              <span className="inline-block w-2 h-2 rounded-full bg-emerald-700 animate-pulse" />
-              <span>{dir === 'rtl' ? 'خدمة نقل 24/7 في الرياض وجميع مدن المملكة' : '24/7 Moving Service • Riyadh & All KSA Cities'}</span>
+            {/* 24/7 Service Badge */}
+            <div className="flex items-center gap-1.5 text-slate-950 font-bold text-[10px] sm:text-xs shrink-0">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-700 animate-pulse" />
+              <span>{dir === 'rtl' ? 'خدمة نقل 24/7' : '24/7 Moving Service'}</span>
             </div>
           </div>
         </div>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 lg:h-20 gap-4">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20 gap-3 sm:gap-4">
             {/* Left: Brand Logo */}
             <Link
               to="/home"
@@ -226,20 +225,20 @@ const Navbar = () => {
                   window.history.pushState(null, '', '/home');
                 }
               }}
-              className="flex items-center gap-2.5 sm:gap-3 group shrink-0"
+              className="flex items-center gap-2 sm:gap-3 group shrink-0"
               aria-label="SK Movers Home"
             >
-              <div className="w-10 h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 bg-slate-950 text-amber-300 shadow-md">
-                <Truck className="w-5 h-5 lg:w-6 lg:h-6" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 lg:w-11 lg:h-11 rounded-xl flex items-center justify-center transition-all duration-300 group-hover:scale-105 bg-slate-950 text-amber-300 shadow-md">
+                <Truck className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6" />
               </div>
               <div>
-                <div className="text-xl lg:text-2xl font-black text-slate-950 leading-none tracking-tight">
+                <div className="text-lg sm:text-xl lg:text-2xl font-black text-slate-950 leading-none tracking-tight">
                   SK{' '}
                   <span className="text-amber-950 font-black">
                     Movers
                   </span>
                 </div>
-                <div className="text-[10px] text-slate-900 font-extrabold tracking-wider uppercase hidden sm:block mt-0.5">
+                <div className="text-[9px] sm:text-[10px] text-slate-900 font-extrabold tracking-wider uppercase hidden sm:block mt-0.5">
                   We Move With You
                 </div>
               </div>

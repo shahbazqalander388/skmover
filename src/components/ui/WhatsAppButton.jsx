@@ -7,7 +7,7 @@ const WhatsAppButton = () => {
   const { t } = useLanguage();
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+    <div className="fixed bottom-16 md:bottom-6 right-4 sm:right-6 z-50 flex flex-col items-end gap-2">
       <motion.a
         href="https://wa.me/966547469226"
         onClick={() => trackWhatsAppClick('floating_button', 'Floating WhatsApp Lead')}

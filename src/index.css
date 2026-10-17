@@ -18,9 +18,10 @@
   --dark-800: #1e293b;
 }
 
-/* Smooth Scrolling */
+/* Smooth Scrolling & Overflow Control */
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 /* Body - Crisp Pure White Background with Deep High-Contrast Text */
@@ -28,7 +29,7 @@ body {
   font-family: 'Inter', system-ui, sans-serif;
   background-color: #ffffff;
   color: #0f172a;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* RTL Support */
