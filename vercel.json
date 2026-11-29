@@ -1,5 +1,15 @@
 {
+  "functions": {
+    "api/reviews.js": {
+      "memory": 256,
+      "maxDuration": 10
+    }
+  },
   "rewrites": [
+    {
+      "source": "/api/reviews",
+      "destination": "/api/reviews"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"

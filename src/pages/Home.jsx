@@ -17,6 +17,7 @@ const Statistics = lazy(() => import('../components/sections/Statistics'));
 const Gallery = lazy(() => import('../components/sections/Gallery'));
 const FAQ = lazy(() => import('../components/sections/FAQ'));
 const RiyadhDistrictLinks = lazy(() => import('../components/sections/RiyadhDistrictLinks'));
+const ReviewsSection = lazy(() => import('../components/sections/ReviewsSection'));
 const Contact = lazy(() => import('../components/sections/Contact'));
 const ContactCTA = lazy(() => import('../components/sections/ContactCTA'));
 
@@ -56,6 +57,7 @@ const Home = () => {
             <Gallery />
             <FAQ />
             <RiyadhDistrictLinks />
+            <ReviewsSection />
             <ContactCTA />
             <Contact />
           </Suspense>
