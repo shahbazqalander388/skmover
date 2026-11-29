@@ -51,6 +51,7 @@ const Navbar = () => {
     { label: t.nav?.gallery || 'Gallery', path: '/gallery', sectionId: 'gallery' },
     { label: t.nav?.faq || 'FAQ', path: '/faq', sectionId: 'faq' },
     { label: t.nav?.contact || 'Contact', path: '/contact', sectionId: 'contact' },
+    { label: t.nav?.reviews || 'Reviews', path: '/reviews', sectionId: 'reviews' },
   ];
 
   useEffect(() => {

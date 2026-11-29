@@ -200,4 +200,12 @@ export const PAGES = {
     keywords:
       'contact movers Saudi Arabia, packers and movers Riyadh contact, house shifting Riyadh quote, hire movers KSA',
   },
+  reviews: {
+    path: '/reviews',
+    title: 'Customer Reviews | SK Movers – Trusted Movers in Riyadh',
+    description:
+      'Read genuine customer reviews and ratings for SK Movers. See why we are the top-rated packers and movers in Riyadh and Saudi Arabia. Share your own experience!',
+    keywords:
+      'SK Movers reviews, packers and movers Riyadh reviews, moving company ratings Saudi Arabia, best movers Riyadh feedback, customer testimonials SK Movers',
+  },
 };
