@@ -7,7 +7,7 @@
  */
 
 import connectDB from './lib/db.js';
-import Review from './lib/Review.js';
+import Review, { EMAIL_REGEX } from './lib/Review.js';
 
 /** Strip HTML tags and trim whitespace for basic sanitisation. */
 function sanitise(str) {
@@ -40,7 +40,7 @@ export default async function handler(req, res) {
   /* ─────────────── GET ─────────────── */
   if (req.method === 'GET') {
     try {
-      const reviews = await Review.find({}).sort({ createdAt: -1 }).lean();
+      const reviews = await Review.find({}).select('-email').sort({ createdAt: -1 }).lean();
 
       const totalReviews = reviews.length;
       const averageRating =
@@ -57,19 +57,39 @@ export default async function handler(req, res) {
 
   /* ─────────────── POST ─────────────── */
   if (req.method === 'POST') {
-    const { name, rating, comment } = req.body || {};
+    let body = {};
+    try {
+      const rawBody = req.body;
+      if (typeof rawBody === 'string') {
+        body = rawBody ? JSON.parse(rawBody) : {};
+      } else if (rawBody && typeof rawBody === 'object') {
+        body = rawBody;
+      }
+    } catch {
+      return res.status(400).json({ error: 'Invalid JSON request body.' });
+    }
+
+    const { name, email, rating, comment } = body;
 
     // --- Validate ---
     const errors = {};
 
     const cleanName = sanitise(name);
+    const normalizedEmail = typeof email === 'string' ? email.toLowerCase().trim() : '';
     const cleanComment = sanitise(comment);
-    const parsedRating = parseInt(rating, 10);
+    const numRating = Number(rating);
+    const parsedRating = Number.isInteger(numRating) ? numRating : NaN;
 
     if (!cleanName) errors.name = 'Name is required.';
     else if (cleanName.length > 80) errors.name = 'Name must be 80 characters or fewer.';
 
-    if (!parsedRating || isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
+    if (!normalizedEmail) errors.email = 'Email is required.';
+    else if (normalizedEmail.length > 254) errors.email = 'Email must be 254 characters or fewer.';
+    else if (!EMAIL_REGEX.test(normalizedEmail)) {
+      errors.email = 'Please enter a valid email address.';
+    }
+
+    if (isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
       errors.rating = 'Rating must be a number between 1 and 5.';
     }
 
@@ -80,17 +100,38 @@ export default async function handler(req, res) {
       return res.status(422).json({ errors });
     }
 
-    // --- Save ---
+    // --- Enforce One Review Per Email & Save ---
     try {
+      const existingReview = await Review.findOne({ email: normalizedEmail });
+      if (existingReview) {
+        return res.status(409).json({
+          error: 'You have already submitted a review with this email.',
+        });
+      }
+
       const review = await Review.create({
         name: cleanName,
+        email: normalizedEmail,
         rating: parsedRating,
         comment: cleanComment,
       });
 
-      return res.status(201).json({ review });
+      return res.status(201).json({
+        review: {
+          _id: review._id,
+          name: review.name,
+          rating: review.rating,
+          comment: review.comment,
+          createdAt: review.createdAt,
+        },
+      });
     } catch (error) {
       console.error('[reviews] POST error:', error);
+      if (error.code === 11000 || error.cause?.code === 11000) {
+        return res.status(409).json({
+          error: 'You have already submitted a review with this email.',
+        });
+      }
       // Handle Mongoose validation errors (second layer of defence)
       if (error.name === 'ValidationError') {
         const mongoErrors = {};

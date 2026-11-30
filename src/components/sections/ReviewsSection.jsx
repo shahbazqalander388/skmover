@@ -13,13 +13,24 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { Star, MessageSquare, Send, User, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Star, MessageSquare, Send, User, Mail, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
 
 /* ─────────────────────────────────────────────
    Helpers
 ───────────────────────────────────────────── */
 
 const API_BASE = import.meta.env.VITE_API_URL ?? '';
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
+async function parseJsonSafely(res) {
+  const contentType = res.headers.get('content-type') || '';
+  if (!contentType.includes('application/json')) return null;
+  try {
+    return await res.json();
+  } catch {
+    return null;
+  }
+}
 
 function formatDate(dateString) {
   const date = new Date(dateString);
@@ -81,6 +92,7 @@ function StarRow({ rating, size = 'sm', interactive = false, onRate, hoverRating
 
 /** Avatar circle with first-letter initial, colour derived from name. */
 function Avatar({ name, size = 'md' }) {
+  const safeName = typeof name === 'string' && name.trim() ? name.trim() : '?';
   const colours = [
     'from-amber-400 to-amber-600',
     'from-blue-400 to-blue-600',
@@ -89,14 +101,14 @@ function Avatar({ name, size = 'md' }) {
     'from-rose-400 to-rose-600',
     'from-cyan-400 to-cyan-600',
   ];
-  const idx = name.charCodeAt(0) % colours.length;
+  const idx = safeName.charCodeAt(0) % colours.length;
   const sizeClass = size === 'lg' ? 'w-14 h-14 text-xl' : 'w-10 h-10 text-sm';
 
   return (
     <div
       className={`${sizeClass} rounded-full bg-gradient-to-br ${colours[idx]} flex items-center justify-center text-white font-black flex-shrink-0 shadow-sm`}
     >
-      {name.charAt(0).toUpperCase()}
+      {safeName.charAt(0).toUpperCase()}
     </div>
   );
 }
@@ -220,7 +232,7 @@ function SummaryBar({ averageRating, totalReviews }) {
    Write a Review Form
 ───────────────────────────────────────────── */
 function ReviewForm({ onSubmitSuccess }) {
-  const [form, setForm] = useState({ name: '', rating: 0, comment: '' });
+  const [form, setForm] = useState({ name: '', email: '', rating: 0, comment: '' });
   const [hover, setHover] = useState(0);
   const [errors, setErrors] = useState({});
   const [status, setStatus] = useState('idle'); // idle | loading | success | error
@@ -239,11 +251,21 @@ function ReviewForm({ onSubmitSuccess }) {
     const { name, value } = e.target;
     setForm((prev) => ({ ...prev, [name]: value }));
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }));
+    if (serverError) {
+      setServerError('');
+      if (status === 'error') setStatus('idle');
+    }
   };
 
   const validate = () => {
     const newErrors = {};
+    const normalizedEmail = form.email.trim().toLowerCase();
     if (!form.name.trim()) newErrors.name = 'Please enter your name.';
+    if (!normalizedEmail) newErrors.email = 'Please enter your email address.';
+    else if (normalizedEmail.length > 254)
+      newErrors.email = 'Email must be 254 characters or fewer.';
+    else if (!EMAIL_REGEX.test(normalizedEmail))
+      newErrors.email = 'Please enter a valid email address.';
     if (form.rating === 0) newErrors.rating = 'Please select a star rating.';
     if (!form.comment.trim()) newErrors.comment = 'Please write a comment.';
     else if (form.comment.trim().length < 10)
@@ -262,42 +284,53 @@ function ReviewForm({ onSubmitSuccess }) {
     setStatus('loading');
     setServerError('');
 
+    let res;
     try {
-      const res = await fetch(`${API_BASE}/api/reviews`, {
+      res = await fetch(`${API_BASE}/api/reviews`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           name: form.name.trim(),
+          email: form.email.trim().toLowerCase(),
           rating: form.rating,
           comment: form.comment.trim(),
         }),
       });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        if (data.errors) {
-          setErrors(data.errors);
-          setStatus('idle');
-        } else {
-          setServerError(data.error || 'Something went wrong. Please try again.');
-          setStatus('error');
-        }
-        return;
-      }
-
-      // Success — notify parent and reset form
-      onSubmitSuccess(data.review);
-      setForm({ name: '', rating: 0, comment: '' });
-      setHover(0);
-      setStatus('success');
-
-      // Reset success banner after 5 s
-      setTimeout(() => setStatus('idle'), 5000);
     } catch {
       setServerError('Network error. Please check your connection and try again.');
       setStatus('error');
+      return;
     }
+
+    const data = await parseJsonSafely(res);
+
+    if (!res.ok) {
+      if (data?.errors) {
+        setErrors(data.errors);
+        setStatus('idle');
+      } else {
+        setServerError(
+          data?.error || 'Unable to submit review right now. Please try again later.'
+        );
+        setStatus('error');
+      }
+      return;
+    }
+
+    if (!data?.review) {
+      setServerError('Unexpected server response. Please try again later.');
+      setStatus('error');
+      return;
+    }
+
+    // Success — notify parent and reset form
+    onSubmitSuccess(data.review);
+    setForm({ name: '', email: '', rating: 0, comment: '' });
+    setHover(0);
+    setStatus('success');
+
+    // Reset success banner after 5 s
+    setTimeout(() => setStatus('idle'), 5000);
   };
 
   const inputClass = (field) =>
@@ -400,6 +433,36 @@ function ReviewForm({ onSubmitSuccess }) {
           )}
         </div>
 
+        {/* Email */}
+        <div>
+          <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="review-email">
+            Your Email <span className="text-red-500">*</span>
+          </label>
+          <div className="relative">
+            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+            <input
+              id="review-email"
+              name="email"
+              type="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="e.g. ahmed@example.com"
+              maxLength={254}
+              autoComplete="email"
+              required
+              className={`${inputClass('email')} pl-9`}
+            />
+          </div>
+          <p className="mt-1 text-slate-400 text-xs font-medium">
+            Your email will not be published.
+          </p>
+          {errors.email && (
+            <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-600 font-bold">
+              <AlertCircle className="w-3 h-3 flex-shrink-0" /> {errors.email}
+            </p>
+          )}
+        </div>
+
         {/* Comment */}
         <div>
           <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="review-comment">
@@ -475,13 +538,18 @@ const ReviewsSection = () => {
     setFetchError('');
     try {
       const res = await fetch(`${API_BASE}/api/reviews`);
-      if (!res.ok) throw new Error(`Server error ${res.status}`);
-      const data = await res.json();
+      const data = await parseJsonSafely(res);
+      if (!res.ok) {
+        throw new Error(data?.error || `Server error ${res.status}`);
+      }
+      if (!data || !Array.isArray(data.reviews)) {
+        throw new Error('Invalid reviews response');
+      }
       setReviews(data.reviews);
-      setAverageRating(data.averageRating);
-      setTotalReviews(data.totalReviews);
+      setAverageRating(data.averageRating ?? 0);
+      setTotalReviews(data.totalReviews ?? data.reviews.length);
     } catch {
-      setFetchError('Could not load reviews. Please refresh the page.');
+      setFetchError('Could not load reviews right now. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -494,6 +562,7 @@ const ReviewsSection = () => {
   /** Called by ReviewForm on success — prepend new review optimistically. */
   const handleNewReview = useCallback(
     (review) => {
+      setFetchError('');
       setReviews((prev) => [review, ...prev]);
       const newTotal = totalReviews + 1;
       const newAvg =
@@ -585,10 +654,19 @@ const ReviewsSection = () => {
         {!loading && fetchError && (
           <div
             role="alert"
-            className="flex items-center gap-3 p-4 mb-10 rounded-xl bg-red-50 border border-red-300 text-red-800 max-w-xl mx-auto"
+            className="flex items-center justify-between gap-3 p-4 mb-10 rounded-xl bg-red-50 border border-red-300 text-red-800 max-w-xl mx-auto"
           >
-            <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
-            <p className="font-bold text-sm">{fetchError}</p>
+            <div className="flex items-center gap-3">
+              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+              <p className="font-bold text-sm">{fetchError}</p>
+            </div>
+            <button
+              type="button"
+              onClick={fetchReviews}
+              className="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-900 transition-colors cursor-pointer flex-shrink-0"
+            >
+              Retry
+            </button>
           </div>
         )}
 

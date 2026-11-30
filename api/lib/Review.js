@@ -5,6 +5,8 @@
 
 import mongoose from 'mongoose';
 
+export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+
 const ReviewSchema = new mongoose.Schema(
   {
     name: {
@@ -12,6 +14,16 @@ const ReviewSchema = new mongoose.Schema(
       required: [true, 'Name is required.'],
       trim: true,
       maxlength: [80, 'Name must be 80 characters or fewer.'],
+    },
+    email: {
+      type: String,
+      required: [true, 'Email is required.'],
+      unique: true,
+      sparse: true,
+      lowercase: true,
+      trim: true,
+      maxlength: [254, 'Email must be 254 characters or fewer.'],
+      match: [EMAIL_REGEX, 'Please enter a valid email address.'],
     },
     rating: {
       type: Number,

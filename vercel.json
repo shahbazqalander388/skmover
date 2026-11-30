@@ -1,4 +1,5 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "api/reviews.js": {
       "memory": 256,
@@ -7,11 +8,7 @@
   },
   "rewrites": [
     {
-      "source": "/api/reviews",
-      "destination": "/api/reviews"
-    },
-    {
-      "source": "/(.*)",
+      "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
   ]
