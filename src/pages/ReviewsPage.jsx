@@ -1,24 +1,31 @@
 /**
  * src/pages/ReviewsPage.jsx
- * Dedicated Reviews page — displays all reviews + write-a-review form.
- * Reuses the same ReviewsSection component but wrapped in a full page layout
- * with proper PageHeader, breadcrumbs, and SEO metadata.
+ * Dedicated Reviews page — displays the Write a Review form immediately
+ * at the top so users land directly on the form without scrolling,
+ * alongside the rating summary and all customer reviews below.
  */
 
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import AOS from 'aos';
-import { Star } from 'lucide-react';
 import Layout from '../components/layout/Layout';
-import PageHeader from '../components/ui/PageHeader';
 import ReviewsSection from '../components/sections/ReviewsSection';
 import PageSeo from '../seo/PageSeo';
 import { PAGES } from '../seo/seoConfig';
 
 const ReviewsPage = () => {
+  const { hash } = useLocation();
+
   useEffect(() => {
     AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic', offset: 50 });
-    window.scrollTo(0, 0);
-  }, []);
+
+    if (hash === '#review-form') {
+      const formEl = document.getElementById('review-form');
+      if (formEl) {
+        formEl.scrollIntoView({ behavior: 'instant', block: 'start' });
+      }
+    }
+  }, [hash]);
 
   const page = PAGES.reviews;
 
@@ -31,16 +38,7 @@ const ReviewsPage = () => {
         keywords={page.keywords}
       />
 
-      <PageHeader
-        badge="Customer Reviews"
-        badgeIcon={Star}
-        title="What Our Customers"
-        titleHighlight="Say About Us"
-        subtitle="Real experiences from real customers across Riyadh and Saudi Arabia — unfiltered, honest, and straight from the people we've helped move."
-        breadcrumbs={[{ label: 'Reviews', path: '/reviews' }]}
-      />
-
-      <ReviewsSection />
+      <ReviewsSection variant="page" />
     </Layout>
   );
 };

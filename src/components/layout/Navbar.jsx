@@ -51,7 +51,7 @@ const Navbar = () => {
     { label: t.nav?.gallery || 'Gallery', path: '/gallery', sectionId: 'gallery' },
     { label: t.nav?.faq || 'FAQ', path: '/faq', sectionId: 'faq' },
     { label: t.nav?.contact || 'Contact', path: '/contact', sectionId: 'contact' },
-    { label: t.nav?.reviews || 'Reviews', path: '/reviews', sectionId: 'reviews' },
+    { label: t.nav?.reviews || 'Reviews', path: '/reviews', sectionId: 'reviews', directPage: true },
   ];
 
   useEffect(() => {
@@ -120,6 +120,14 @@ const Navbar = () => {
 
   const handleNavClick = (e, link) => {
     setMobileOpen(false);
+
+    if (link.directPage) {
+      if (currentPath === normalizePath(link.path)) {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      return;
+    }
 
     if (isHomeRoute) {
       e.preventDefault();

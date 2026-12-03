@@ -13,7 +13,21 @@
  */
 
 import { useState, useEffect, useCallback } from 'react';
-import { Star, MessageSquare, Send, User, Mail, AlertCircle, CheckCircle2, Loader2 } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import {
+  Star,
+  MessageSquare,
+  Send,
+  User,
+  Mail,
+  AlertCircle,
+  CheckCircle2,
+  Loader2,
+  Home as HomeIcon,
+  ChevronRight,
+  ArrowDown,
+} from 'lucide-react';
+import { useLanguage } from '../../context/LanguageContext';
 
 /* ─────────────────────────────────────────────
    Helpers
@@ -231,7 +245,7 @@ function SummaryBar({ averageRating, totalReviews }) {
 /* ─────────────────────────────────────────────
    Write a Review Form
 ───────────────────────────────────────────── */
-function ReviewForm({ onSubmitSuccess }) {
+function ReviewForm({ onSubmitSuccess, compact = false }) {
   const [form, setForm] = useState({ name: '', email: '', rating: 0, comment: '' });
   const [hover, setHover] = useState(0);
   const [errors, setErrors] = useState({});
@@ -335,24 +349,34 @@ function ReviewForm({ onSubmitSuccess }) {
 
   const inputClass = (field) =>
     [
-      'w-full px-3.5 py-2.5 rounded-xl text-sm text-slate-900 placeholder-slate-400',
+      'w-full px-3.5 rounded-xl text-sm text-slate-900 placeholder-slate-400',
+      compact ? 'py-2' : 'py-2.5',
       'bg-slate-50 border transition-all focus:outline-none focus:bg-white',
       errors[field]
         ? 'border-red-400 focus:border-red-500'
         : 'border-slate-300 focus:border-amber-500',
     ].join(' ');
 
+  const FormHeadingTag = compact ? 'h1' : 'h3';
+
   return (
     <div
-      className="p-6 sm:p-8 rounded-3xl bg-white border border-slate-200 shadow-xl"
-      data-aos="fade-up"
-      data-aos-delay="100"
+      className={
+        compact
+          ? 'p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white border border-slate-200 shadow-xl'
+          : 'p-5 sm:p-7 rounded-3xl bg-white border border-slate-200 shadow-xl'
+      }
     >
-      <h3 className="text-slate-950 font-black text-xl mb-1 flex items-center gap-2">
+      <FormHeadingTag
+        id={compact ? 'reviews-heading' : undefined}
+        className={`text-slate-950 font-black flex items-center gap-2 ${
+          compact ? 'text-lg sm:text-xl mb-0.5' : 'text-xl mb-1'
+        }`}
+      >
         <Send className="w-5 h-5 text-amber-600" />
         Write a Review
-      </h3>
-      <p className="text-slate-500 text-sm mb-6 font-medium">
+      </FormHeadingTag>
+      <p className={`text-slate-500 font-medium ${compact ? 'text-xs sm:text-sm mb-2.5' : 'text-sm mb-4 sm:mb-5'}`}>
         Share your experience with SK Movers — your feedback helps others!
       </p>
 
@@ -360,10 +384,12 @@ function ReviewForm({ onSubmitSuccess }) {
       {status === 'success' && (
         <div
           role="alert"
-          className="flex items-center gap-3 p-4 mb-5 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800"
+          className={`flex items-center gap-3 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 ${
+            compact ? 'p-2.5 sm:p-3 mb-2.5' : 'p-3.5 mb-4'
+          }`}
         >
-          <CheckCircle2 className="w-5 h-5 text-emerald-600 flex-shrink-0" />
-          <p className="font-bold text-sm">Thank you! Your review has been published.</p>
+          <CheckCircle2 className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-600 flex-shrink-0" />
+          <p className="font-bold text-xs sm:text-sm">Thank you! Your review has been published.</p>
         </div>
       )}
 
@@ -371,28 +397,39 @@ function ReviewForm({ onSubmitSuccess }) {
       {status === 'error' && serverError && (
         <div
           role="alert"
-          className="flex items-center gap-3 p-4 mb-5 rounded-xl bg-red-50 border border-red-300 text-red-800"
+          className={`flex items-center gap-3 rounded-xl bg-red-50 border border-red-300 text-red-800 ${
+            compact ? 'p-2.5 sm:p-3 mb-2.5' : 'p-3.5 mb-4'
+          }`}
         >
-          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
-          <p className="font-bold text-sm">{serverError}</p>
+          <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-red-600 flex-shrink-0" />
+          <p className="font-bold text-xs sm:text-sm">{serverError}</p>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate aria-label="Write a review form" className="space-y-5">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        aria-label="Write a review form"
+        className={compact ? 'space-y-3' : 'space-y-4'}
+      >
         {/* Star selector */}
-        <div>
-          <label className="block text-slate-800 text-xs font-bold mb-2">
+        <div className={compact ? 'flex flex-wrap items-center gap-3' : undefined}>
+          <label
+            className={`block text-slate-800 text-xs font-bold ${
+              compact ? 'mb-0' : 'mb-2'
+            }`}
+          >
             Your Rating <span className="text-red-500">*</span>
           </label>
           <div className="flex items-center gap-3">
             <StarRow
               rating={form.rating}
-              size="lg"
+              size={compact ? 'md' : 'lg'}
               interactive
               hoverRating={hover}
               onRate={handleStarInteraction}
             />
-            <span className="text-slate-500 text-sm font-semibold min-w-[60px]">
+            <span className="text-slate-500 text-xs sm:text-sm font-semibold min-w-[60px]">
               {hover > 0
                 ? ['', 'Poor', 'Fair', 'Good', 'Very Good', 'Excellent'][hover]
                 : form.rating > 0
@@ -401,66 +438,69 @@ function ReviewForm({ onSubmitSuccess }) {
             </span>
           </div>
           {errors.rating && (
-            <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-600 font-bold">
+            <p role="alert" className="w-full mt-1 flex items-center gap-1 text-xs text-red-600 font-bold">
               <AlertCircle className="w-3 h-3 flex-shrink-0" /> {errors.rating}
             </p>
           )}
         </div>
 
-        {/* Name */}
-        <div>
-          <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="review-name">
-            Your Name <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-            <input
-              id="review-name"
-              name="name"
-              type="text"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="e.g. Ahmed Al-Rashidi"
-              maxLength={80}
-              autoComplete="name"
-              className={`${inputClass('name')} pl-9`}
-            />
+        {/* Name & Email (side-by-side on sm+ in compact mode so whole form fits above the fold) */}
+        <div className={compact ? 'grid grid-cols-1 sm:grid-cols-2 gap-3' : 'space-y-4'}>
+          {/* Name */}
+          <div>
+            <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="review-name">
+              Your Name <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <input
+                id="review-name"
+                name="name"
+                type="text"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="e.g. Ahmed Al-Rashidi"
+                maxLength={80}
+                autoComplete="name"
+                className={`${inputClass('name')} pl-9`}
+              />
+            </div>
+            {errors.name && (
+              <p role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-600 font-bold">
+                <AlertCircle className="w-3 h-3 flex-shrink-0" /> {errors.name}
+              </p>
+            )}
           </div>
-          {errors.name && (
-            <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-600 font-bold">
-              <AlertCircle className="w-3 h-3 flex-shrink-0" /> {errors.name}
-            </p>
-          )}
-        </div>
 
-        {/* Email */}
-        <div>
-          <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="review-email">
-            Your Email <span className="text-red-500">*</span>
-          </label>
-          <div className="relative">
-            <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
-            <input
-              id="review-email"
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="e.g. ahmed@example.com"
-              maxLength={254}
-              autoComplete="email"
-              required
-              className={`${inputClass('email')} pl-9`}
-            />
-          </div>
-          <p className="mt-1 text-slate-400 text-xs font-medium">
-            Your email will not be published.
-          </p>
-          {errors.email && (
-            <p role="alert" className="mt-1.5 flex items-center gap-1 text-xs text-red-600 font-bold">
-              <AlertCircle className="w-3 h-3 flex-shrink-0" /> {errors.email}
+          {/* Email */}
+          <div>
+            <label className="block text-slate-800 text-xs font-bold mb-1" htmlFor="review-email">
+              Your Email <span className="text-red-500">*</span>
+            </label>
+            <div className="relative">
+              <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
+              <input
+                id="review-email"
+                name="email"
+                type="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="e.g. ahmed@example.com"
+                maxLength={254}
+                autoComplete="email"
+                required
+                className={`${inputClass('email')} pl-9`}
+              />
+            </div>
+            <p className={`mt-0.5 text-slate-400 font-medium ${compact ? 'text-[11px]' : 'text-xs mt-1'}`}>
+              Your email will not be published.
             </p>
-          )}
+            {errors.email && (
+              <p role="alert" className="mt-1 flex items-center gap-1 text-xs text-red-600 font-bold">
+                <AlertCircle className="w-3 h-3 flex-shrink-0" /> {errors.email}
+              </p>
+            )}
+          </div>
         </div>
 
         {/* Comment */}
@@ -471,7 +511,7 @@ function ReviewForm({ onSubmitSuccess }) {
           <textarea
             id="review-comment"
             name="comment"
-            rows={4}
+            rows={compact ? 2 : 3}
             value={form.comment}
             onChange={handleChange}
             placeholder="Tell us about your moving experience with SK Movers…"
@@ -497,7 +537,9 @@ function ReviewForm({ onSubmitSuccess }) {
           type="submit"
           id="review-submit-btn"
           disabled={status === 'loading'}
-          className="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl font-bold text-sm text-white transition-all shadow-md active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer"
+          className={`w-full flex items-center justify-center gap-2.5 rounded-xl font-bold text-sm text-white transition-all shadow-md active:scale-[0.98] disabled:opacity-70 disabled:cursor-not-allowed cursor-pointer ${
+            compact ? 'py-2.5 sm:py-3' : 'py-3.5'
+          }`}
           style={{
             background: status === 'loading'
               ? 'linear-gradient(135deg, #92400e, #b45309)'
@@ -523,9 +565,131 @@ function ReviewForm({ onSubmitSuccess }) {
 }
 
 /* ─────────────────────────────────────────────
+   Reviews Page Helpers
+───────────────────────────────────────────── */
+function ReviewsBreadcrumb({ dir, className = '' }) {
+  return (
+    <nav
+      className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 bg-white border border-slate-200 shadow-xs ${className}`}
+      aria-label="Breadcrumb"
+    >
+      <Link to="/home" className="flex items-center gap-1 hover:text-amber-800 transition-colors">
+        <HomeIcon className="w-3.5 h-3.5 text-slate-600" />
+        <span>Home</span>
+      </Link>
+      <ChevronRight className={`w-3 h-3 text-slate-400 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
+      <span className="text-amber-700 font-bold">Reviews</span>
+    </nav>
+  );
+}
+
+function ReviewsHeading({ showBadge = true, headingId }) {
+  return (
+    <div className="text-center mb-8 sm:mb-10" data-aos={showBadge ? 'fade-up' : undefined}>
+      {showBadge && (
+        <div className="section-badge mx-auto mb-3.5 bg-amber-100 text-amber-900 border-amber-300 font-bold">
+          <MessageSquare className="w-3.5 h-3.5 text-amber-700" />
+          <span>Customer Reviews</span>
+        </div>
+      )}
+      <h2
+        id={headingId}
+        className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight mb-3 sm:mb-4"
+      >
+        What Our Customers{' '}
+        <span
+          style={{
+            background: 'linear-gradient(135deg, #b45309 0%, #d97706 100%)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+          }}
+        >
+          Say About Us
+        </span>
+      </h2>
+      <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
+        Real experiences from real customers across Riyadh and Saudi Arabia — unfiltered and honest.
+      </p>
+    </div>
+  );
+}
+
+function ReviewsFeed({ loading, fetchError, reviews, newReviewId, onRetry }) {
+  if (loading) {
+    return (
+      <div
+        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10"
+        aria-busy="true"
+        aria-label="Loading reviews"
+      >
+        {[...Array(3)].map((_, i) => (
+          <div key={i} className="rounded-2xl bg-slate-100 border border-slate-200 p-6 animate-pulse space-y-3">
+            <div className="flex gap-1">
+              {[...Array(5)].map((__, j) => (
+                <div key={j} className="w-4 h-4 rounded bg-slate-200" />
+              ))}
+            </div>
+            <div className="h-3 bg-slate-200 rounded w-full" />
+            <div className="h-3 bg-slate-200 rounded w-4/5" />
+            <div className="h-3 bg-slate-200 rounded w-3/5" />
+            <div className="pt-3 border-t border-slate-200 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-slate-200" />
+              <div className="space-y-1.5 flex-1">
+                <div className="h-3 bg-slate-200 rounded w-24" />
+                <div className="h-2.5 bg-slate-200 rounded w-16" />
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
+
+  if (fetchError) {
+    return (
+      <div
+        role="alert"
+        className="flex items-center justify-between gap-3 p-4 mb-10 rounded-xl bg-red-50 border border-red-300 text-red-800 max-w-xl mx-auto"
+      >
+        <div className="flex items-center gap-3">
+          <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
+          <p className="font-bold text-sm">{fetchError}</p>
+        </div>
+        <button
+          type="button"
+          onClick={onRetry}
+          className="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-900 transition-colors cursor-pointer flex-shrink-0"
+        >
+          Retry
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
+      {reviews.length === 0 ? (
+        <EmptyState />
+      ) : (
+        reviews.map((review) => (
+          <ReviewCard
+            key={review._id}
+            review={review}
+            isNew={review._id === newReviewId}
+          />
+        ))
+      )}
+    </div>
+  );
+}
+
+/* ─────────────────────────────────────────────
    Main Section
 ───────────────────────────────────────────── */
-const ReviewsSection = () => {
+const ReviewsSection = ({ variant = 'section' }) => {
+  const { dir } = useLanguage();
+  const isPage = variant === 'page';
+
   const [reviews, setReviews] = useState([]);
   const [averageRating, setAverageRating] = useState(0);
   const [totalReviews, setTotalReviews] = useState(0);
@@ -576,11 +740,22 @@ const ReviewsSection = () => {
     [averageRating, totalReviews]
   );
 
+  const scrollToAllReviews = () => {
+    const listEl = document.getElementById('customer-reviews-list');
+    if (listEl) {
+      listEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <section
       id="reviews"
       aria-labelledby="reviews-heading"
-      className="relative py-14 lg:py-20 overflow-hidden bg-white border-t border-slate-100"
+      className={
+        isPage
+          ? 'relative pt-2 pb-14 sm:pt-3 lg:pt-4 lg:pb-20 overflow-hidden bg-gradient-to-b from-amber-50/35 via-white to-white border-t border-slate-100'
+          : 'relative py-14 lg:py-20 overflow-hidden bg-white border-t border-slate-100'
+      }
     >
       {/* Subtle background decoration */}
       <div
@@ -593,105 +768,75 @@ const ReviewsSection = () => {
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-
-        {/* ── Section Header ── */}
-        <div className="text-center mb-10" data-aos="fade-up">
-          <div className="section-badge mx-auto mb-3.5 bg-amber-100 text-amber-900 border-amber-300 font-bold">
-            <MessageSquare className="w-3.5 h-3.5 text-amber-700" />
-            <span>Customer Reviews</span>
-          </div>
-          <h2
-            id="reviews-heading"
-            className="text-2xl sm:text-3xl lg:text-4xl font-black text-slate-950 tracking-tight mb-4"
-          >
-            What Our Customers{' '}
-            <span
-              style={{
-                background: 'linear-gradient(135deg, #b45309 0%, #d97706 100%)',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-              }}
-            >
-              Say About Us
-            </span>
-          </h2>
-          <p className="text-slate-600 text-sm sm:text-base max-w-2xl mx-auto leading-relaxed font-medium">
-            Real experiences from real customers across Riyadh and Saudi Arabia — unfiltered and honest.
-          </p>
-        </div>
-
-        {/* ── Summary Bar ── */}
-        {!loading && !fetchError && (
-          <SummaryBar averageRating={averageRating} totalReviews={totalReviews} />
-        )}
-
-        {/* ── Loading Skeleton ── */}
-        {loading && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-10" aria-busy="true" aria-label="Loading reviews">
-            {[...Array(3)].map((_, i) => (
-              <div key={i} className="rounded-2xl bg-slate-100 border border-slate-200 p-6 animate-pulse space-y-3">
-                <div className="flex gap-1">
-                  {[...Array(5)].map((__, j) => (
-                    <div key={j} className="w-4 h-4 rounded bg-slate-200" />
-                  ))}
-                </div>
-                <div className="h-3 bg-slate-200 rounded w-full" />
-                <div className="h-3 bg-slate-200 rounded w-4/5" />
-                <div className="h-3 bg-slate-200 rounded w-3/5" />
-                <div className="pt-3 border-t border-slate-200 flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-slate-200" />
-                  <div className="space-y-1.5 flex-1">
-                    <div className="h-3 bg-slate-200 rounded w-24" />
-                    <div className="h-2.5 bg-slate-200 rounded w-16" />
-                  </div>
-                </div>
+        {isPage ? (
+          <>
+            {/* Centered form-first layout: fits completely above the fold on desktop & mobile */}
+            <div className="max-w-3xl mx-auto mb-10">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <ReviewsBreadcrumb dir={dir} />
+                {!loading && !fetchError && totalReviews > 0 && (
+                  <button
+                    type="button"
+                    onClick={scrollToAllReviews}
+                    className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors cursor-pointer"
+                  >
+                    <Star className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
+                    <span>
+                      {averageRating.toFixed(1)} / 5 ({totalReviews}{' '}
+                      {totalReviews === 1 ? 'review' : 'reviews'})
+                    </span>
+                    <ArrowDown className="w-3 h-3" />
+                  </button>
+                )}
               </div>
-            ))}
-          </div>
-        )}
 
-        {/* ── Fetch Error ── */}
-        {!loading && fetchError && (
-          <div
-            role="alert"
-            className="flex items-center justify-between gap-3 p-4 mb-10 rounded-xl bg-red-50 border border-red-300 text-red-800 max-w-xl mx-auto"
-          >
-            <div className="flex items-center gap-3">
-              <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0" />
-              <p className="font-bold text-sm">{fetchError}</p>
+              <div id="review-form" className="scroll-mt-28 lg:scroll-mt-32">
+                <ReviewForm onSubmitSuccess={handleNewReview} compact />
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={fetchReviews}
-              className="text-xs font-bold px-3 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-900 transition-colors cursor-pointer flex-shrink-0"
-            >
-              Retry
-            </button>
-          </div>
-        )}
 
-        {/* ── Reviews Grid ── */}
-        {!loading && !fetchError && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mb-12">
-            {reviews.length === 0 ? (
-              <EmptyState />
-            ) : (
-              reviews.map((review) => (
-                <ReviewCard
-                  key={review._id}
-                  review={review}
-                  isNew={review._id === newReviewId}
-                />
-              ))
+            {/* Customer Reviews Summary & List below */}
+            <div id="customer-reviews-list" className="scroll-mt-28 lg:scroll-mt-32 pt-8 border-t border-slate-200">
+              <ReviewsHeading showBadge={false} />
+
+              {!loading && !fetchError && (
+                <SummaryBar averageRating={averageRating} totalReviews={totalReviews} />
+              )}
+
+              <ReviewsFeed
+                loading={loading}
+                fetchError={fetchError}
+                reviews={reviews}
+                newReviewId={newReviewId}
+                onRetry={fetchReviews}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            {/* ── Section Header ── */}
+            <ReviewsHeading showBadge headingId="reviews-heading" />
+
+            {/* ── Summary Bar ── */}
+            {!loading && !fetchError && (
+              <SummaryBar averageRating={averageRating} totalReviews={totalReviews} />
             )}
-          </div>
+
+            {/* ── Reviews Feed ── */}
+            <ReviewsFeed
+              loading={loading}
+              fetchError={fetchError}
+              reviews={reviews}
+              newReviewId={newReviewId}
+              onRetry={fetchReviews}
+            />
+
+            {/* ── Write a Review Form ── */}
+            <div id="review-form" className="max-w-2xl mx-auto scroll-mt-24 lg:scroll-mt-28">
+              <ReviewForm onSubmitSuccess={handleNewReview} />
+            </div>
+          </>
         )}
-
-        {/* ── Write a Review Form ── */}
-        <div className="max-w-2xl mx-auto">
-          <ReviewForm onSubmitSuccess={handleNewReview} />
-        </div>
-
       </div>
     </section>
   );
