@@ -1,4 +1,6 @@
 import dns from 'node:dns'
+import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -6,20 +8,8 @@ import viteCompression from 'vite-plugin-compression'
 import { ViteImageOptimizer } from 'vite-plugin-image-optimizer'
 
 function localReviewsApiPlugin(mode) {
-  const attachMiddleware = (middlewares) => {
-    const env = loadEnv(mode, process.cwd(), '');
-    if (env.MONGODB_URI && !process.env.MONGODB_URI) {
-      process.env.MONGODB_URI = env.MONGODB_URI;
-    }
-
-    // Node's c-ares resolver on Windows can fall back to loopback when only IPv6/virtual DNS is present,
-    // which breaks mongodb+srv:// SRV lookups locally.
-    const currentServers = dns.getServers();
-    if (currentServers.length === 0 || currentServers.every((s) => s === '127.0.0.1' || s === '::1')) {
-      dns.setServers(['8.8.8.8', '1.1.1.1']);
-    }
-
-    middlewares.use('/api/reviews', async (req, res, next) => {
+  const mountApiRoute = (middlewares, routePath, modulePath) => {
+    middlewares.use(routePath, async (req, res, next) => {
       if (req.url && req.url !== '/' && !req.url.startsWith('?')) {
         return next();
       }
@@ -43,10 +33,11 @@ function localReviewsApiPlugin(mode) {
           return res;
         };
 
-        const { default: handler } = await import('./api/reviews.js');
+        const absoluteUrl = pathToFileURL(path.resolve(process.cwd(), modulePath)).href;
+        const { default: handler } = await import(absoluteUrl);
         await handler(req, res);
       } catch (err) {
-        console.error('[local /api/reviews] error:', err);
+        console.error(`[local ${routePath}] error:`, err);
         if (!res.headersSent) {
           res.statusCode = 500;
           res.setHeader('Content-Type', 'application/json');
@@ -54,6 +45,27 @@ function localReviewsApiPlugin(mode) {
         }
       }
     });
+  };
+
+  const attachMiddleware = (middlewares) => {
+    const env = loadEnv(mode, process.cwd(), '');
+    const serverEnvKeys = ['MONGODB_URI', 'ADMIN_USERNAME', 'ADMIN_PASSWORD', 'ADMIN_SECRET'];
+    for (const key of serverEnvKeys) {
+      if (env[key] && !process.env[key]) {
+        process.env[key] = env[key];
+      }
+    }
+
+    // Node's c-ares resolver on Windows can fall back to loopback when only IPv6/virtual DNS is present,
+    // which breaks mongodb+srv:// SRV lookups locally.
+    const currentServers = dns.getServers();
+    if (currentServers.length === 0 || currentServers.every((s) => s === '127.0.0.1' || s === '::1')) {
+      dns.setServers(['8.8.8.8', '1.1.1.1']);
+    }
+
+    mountApiRoute(middlewares, '/api/reviews', './api/reviews.js');
+    mountApiRoute(middlewares, '/api/admin/login', './api/admin/login.js');
+    mountApiRoute(middlewares, '/api/admin/reviews', './api/admin/reviews.js');
   };
 
   return {

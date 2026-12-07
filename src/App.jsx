@@ -24,6 +24,8 @@ const Contact = lazy(() => import('./pages/Contact'));
 const NotFound = lazy(() => import('./pages/NotFound'));
 const RiyadhDistrictPage = lazy(() => import('./pages/RiyadhDistrictPage'));
 const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
+const AdminLogin = lazy(() => import('./pages/AdminLogin'));
+const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
 function App() {
   return (
@@ -45,6 +47,9 @@ function App() {
               <Route path="/faq" element={<FAQ />} />
               <Route path="/contact" element={<Contact />} />
               <Route path="/reviews" element={<ReviewsPage />} />
+              {/* Isolated Admin Panel (no public navbar/footer link) */}
+              <Route path="/admin/login" element={<AdminLogin />} />
+              <Route path="/admin" element={<AdminPanel />} />
               {/* Dynamic Riyadh District Route */}
               <Route path="/riyadh/:slug" element={<RiyadhDistrictPage />} />
               {/* 404 fallback */}

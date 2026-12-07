@@ -41,6 +41,20 @@ const ReviewSchema = new mongoose.Schema(
       type: Date,
       default: Date.now,
     },
+    adminLiked: {
+      type: Boolean,
+      default: false,
+    },
+    adminReply: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: [1000, 'Admin reply must be 1000 characters or fewer.'],
+    },
+    adminRepliedAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     // Disable the default __v field

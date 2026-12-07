@@ -42,7 +42,7 @@ const Gallery = () => {
       />
 
       <div>
-        <GallerySection />
+        <GallerySection showHeader={false} showAll />
         <Statistics />
         <ContactCTA />
       </div>

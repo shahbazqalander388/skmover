@@ -4,6 +4,14 @@
     "api/reviews.js": {
       "memory": 256,
       "maxDuration": 10
+    },
+    "api/admin/login.js": {
+      "memory": 256,
+      "maxDuration": 10
+    },
+    "api/admin/reviews.js": {
+      "memory": 256,
+      "maxDuration": 10
     }
   },
   "rewrites": [
