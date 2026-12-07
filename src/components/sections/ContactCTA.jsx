@@ -5,7 +5,7 @@ import { useLanguage } from '../../context/LanguageContext';
 import { trackPhoneClick, trackWhatsAppClick } from '../../utils/gtm';
 
 const ContactCTA = () => {
-  const { t, dir } = useLanguage();
+  const { t, dir, localizePath } = useLanguage();
 
   return (
     <section
@@ -57,7 +57,7 @@ const ContactCTA = () => {
 
             {/* Quote Link */}
             <Link
-              to="/contact"
+              to={localizePath('/contact')}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl font-bold text-sm text-slate-950 bg-white hover:bg-slate-100 shadow-md transition-all hover:scale-105 active:scale-95"
             >
               <FileText className="w-4 h-4 text-slate-950" />

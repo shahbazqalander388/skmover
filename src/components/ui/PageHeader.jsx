@@ -11,7 +11,7 @@ const PageHeader = ({
   subtitle,
   breadcrumbs = [],
 }) => {
-  const { dir } = useLanguage();
+  const { dir, localizePath } = useLanguage();
 
   return (
     <section
@@ -28,7 +28,7 @@ const PageHeader = ({
           aria-label="Breadcrumb"
         >
           <Link
-            to="/home"
+            to={localizePath('/')}
             className="flex items-center gap-1 hover:text-amber-800 transition-colors"
           >
             <Home className="w-3.5 h-3.5 text-slate-600" />
@@ -39,7 +39,7 @@ const PageHeader = ({
             <span key={item.path || idx} className="flex items-center gap-2">
               <ChevronRight className={`w-3 h-3 text-slate-400 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
               {item.path ? (
-                <Link to={item.path} className="hover:text-amber-800 transition-colors">
+                <Link to={localizePath(item.path)} className="hover:text-amber-800 transition-colors">
                   {item.label}
                 </Link>
               ) : (

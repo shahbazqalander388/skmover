@@ -588,13 +588,13 @@ function ReviewForm({ onSubmitSuccess, compact = false }) {
 /* ─────────────────────────────────────────────
    Reviews Page Helpers
 ───────────────────────────────────────────── */
-function ReviewsBreadcrumb({ dir, className = '' }) {
+function ReviewsBreadcrumb({ dir, homePath = '/', className = '' }) {
   return (
     <nav
       className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold text-slate-700 bg-white border border-slate-200 shadow-xs ${className}`}
       aria-label="Breadcrumb"
     >
-      <Link to="/home" className="flex items-center gap-1 hover:text-amber-800 transition-colors">
+      <Link to={homePath} className="flex items-center gap-1 hover:text-amber-800 transition-colors">
         <HomeIcon className="w-3.5 h-3.5 text-slate-600" />
         <span>Home</span>
       </Link>
@@ -708,7 +708,7 @@ function ReviewsFeed({ loading, fetchError, reviews, newReviewId, onRetry }) {
    Main Section
 ───────────────────────────────────────────── */
 const ReviewsSection = ({ variant = 'section' }) => {
-  const { dir } = useLanguage();
+  const { dir, localizePath } = useLanguage();
   const isPage = variant === 'page';
 
   const [reviews, setReviews] = useState([]);
@@ -794,7 +794,7 @@ const ReviewsSection = ({ variant = 'section' }) => {
             {/* Centered form-first layout: fits completely above the fold on desktop & mobile */}
             <div className="max-w-3xl mx-auto mb-10">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                <ReviewsBreadcrumb dir={dir} />
+                <ReviewsBreadcrumb dir={dir} homePath={localizePath('/')} />
                 {!loading && !fetchError && totalReviews > 0 && (
                   <button
                     type="button"

@@ -8,19 +8,19 @@ import Statistics from '../components/sections/Statistics';
 import ContactCTA from '../components/sections/ContactCTA';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { aboutSchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const About = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.about;
+  const page = getPageSeo('about', language);
 
   return (
     <Layout>
@@ -30,7 +30,7 @@ const About = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={aboutSchemas()} />
+      <JsonLd data={aboutSchemas(language)} />
 
       <PageHeader
         badge={t.about?.badge || 'About SK Movers'}

@@ -4,8 +4,10 @@ import Layout from '../components/layout/Layout';
 import Hero from '../components/sections/Hero';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { homeSchemas } from '../seo/schemas';
+import { useLanguage } from '../context/LanguageContext';
+import useReviewSummary from '../hooks/useReviewSummary';
 
 // Lazy load below-the-fold components
 const About = lazy(() => import('../components/sections/About'));
@@ -22,6 +24,9 @@ const Contact = lazy(() => import('../components/sections/Contact'));
 const ContactCTA = lazy(() => import('../components/sections/ContactCTA'));
 
 const Home = () => {
+  const { language } = useLanguage();
+  const ratingSummary = useReviewSummary();
+
   useEffect(() => {
     // Initialize AOS animations
     AOS.init({
@@ -32,7 +37,7 @@ const Home = () => {
     });
   }, []);
 
-  const page = PAGES.home;
+  const page = getPageSeo('home', language);
 
   return (
     <>
@@ -42,7 +47,7 @@ const Home = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={homeSchemas()} />
+      <JsonLd data={homeSchemas(ratingSummary, language)} />
 
       <Layout>
         <>

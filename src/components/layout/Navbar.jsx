@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Truck, Phone, Mail, Menu, X } from 'lucide-react';
@@ -6,23 +6,19 @@ import { FaWhatsapp } from 'react-icons/fa6';
 import { useLanguage } from '../../context/LanguageContext';
 import LanguageSwitcher from '../ui/LanguageSwitcher';
 import { trackPhoneClick, trackWhatsAppClick } from '../../utils/gtm';
+import { normalizePathname, stripLangPrefix } from '../../utils/i18nRouting';
 
 const Navbar = () => {
-  const { t, dir } = useLanguage();
+  const { t, dir, localizePath } = useLanguage();
   const location = useLocation();
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
 
-  const normalizePath = (p) => {
-    if (!p) return '/';
-    const clean = p.split('?')[0].split('#')[0];
-    return clean.length > 1 && clean.endsWith('/') ? clean.slice(0, -1) : clean;
-  };
-
-  const currentPath = normalizePath(location.pathname);
-  const isHomeRoute = currentPath === '/' || currentPath === '/home';
+  const currentPath = normalizePathname(location.pathname);
+  const basePath = stripLangPrefix(currentPath);
+  const isHomeRoute = basePath === '/' || basePath === '/home';
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -41,18 +37,23 @@ const Navbar = () => {
     };
   }, [mobileOpen]);
 
-  const navLinks = [
-    { label: t.nav?.home || 'Home', path: '/home', sectionId: 'hero' },
-    { label: t.nav?.about || 'About', path: '/about', sectionId: 'about' },
-    { label: t.nav?.services || 'Services', path: '/services', sectionId: 'services' },
-    { label: t.nav?.process || 'Process', path: '/process', sectionId: 'process' },
-    { label: t.nav?.whyUs || 'Why Us', path: '/why-choose-us', sectionId: 'why-us' },
-    { label: t.nav?.serviceAreas || 'Service Areas', path: '/service-areas', sectionId: 'service-areas' },
-    { label: t.nav?.gallery || 'Gallery', path: '/gallery', sectionId: 'gallery' },
-    { label: t.nav?.faq || 'FAQ', path: '/faq', sectionId: 'faq' },
-    { label: t.nav?.contact || 'Contact', path: '/contact', sectionId: 'contact' },
-    { label: t.nav?.reviews || 'Reviews', path: '/reviews', sectionId: 'reviews', directPage: true },
-  ];
+  const homeUrl = localizePath('/');
+
+  const navLinks = useMemo(
+    () => [
+      { label: t.nav?.home || 'Home', path: homeUrl, sectionId: 'hero' },
+      { label: t.nav?.about || 'About', path: localizePath('/about'), sectionId: 'about' },
+      { label: t.nav?.services || 'Services', path: localizePath('/services'), sectionId: 'services' },
+      { label: t.nav?.process || 'Process', path: localizePath('/process'), sectionId: 'process' },
+      { label: t.nav?.whyUs || 'Why Us', path: localizePath('/why-choose-us'), sectionId: 'why-us' },
+      { label: t.nav?.serviceAreas || 'Service Areas', path: localizePath('/service-areas'), sectionId: 'service-areas' },
+      { label: t.nav?.gallery || 'Gallery', path: localizePath('/gallery'), sectionId: 'gallery' },
+      { label: t.nav?.faq || 'FAQ', path: localizePath('/faq'), sectionId: 'faq' },
+      { label: t.nav?.contact || 'Contact', path: localizePath('/contact'), sectionId: 'contact' },
+      { label: t.nav?.reviews || 'Reviews', path: localizePath('/reviews'), sectionId: 'reviews', directPage: true },
+    ],
+    [t, homeUrl, localizePath]
+  );
 
   useEffect(() => {
     if (!isHomeRoute) {
@@ -72,13 +73,13 @@ const Navbar = () => {
     const handleScrollSpy = () => {
       if (window.scrollY < 120) {
         setActiveSection('hero');
-        updateUrl('/home');
+        updateUrl(homeUrl);
         return;
       }
 
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 100) {
         setActiveSection('contact');
-        updateUrl('/contact');
+        updateUrl(localizePath('/contact'));
         return;
       }
 
@@ -106,7 +107,7 @@ const Navbar = () => {
       }
 
       setActiveSection('hero');
-      updateUrl('/home');
+      updateUrl(homeUrl);
     };
 
     window.addEventListener('scroll', handleScrollSpy, { passive: true });
@@ -116,13 +117,13 @@ const Navbar = () => {
       window.removeEventListener('scroll', handleScrollSpy);
       clearTimeout(timer);
     };
-  }, [isHomeRoute, t]);
+  }, [isHomeRoute, homeUrl, localizePath, navLinks]);
 
   const handleNavClick = (e, link) => {
     setMobileOpen(false);
 
     if (link.directPage) {
-      if (currentPath === normalizePath(link.path)) {
+      if (currentPath === normalizePathname(link.path)) {
         e.preventDefault();
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
@@ -131,10 +132,10 @@ const Navbar = () => {
 
     if (isHomeRoute) {
       e.preventDefault();
-      if (link.path === '/home' || link.path === '/' || link.sectionId === 'hero') {
+      if (link.sectionId === 'hero') {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setActiveSection('hero');
-        window.history.pushState(null, '', '/home');
+        window.history.pushState(null, '', homeUrl);
       } else {
         const element = document.getElementById(link.sectionId);
         if (element) {
@@ -150,12 +151,12 @@ const Navbar = () => {
 
   const isActive = (link) => {
     if (isHomeRoute) {
-      if (link.path === '/home' || link.path === '/') {
+      if (link.sectionId === 'hero') {
         return activeSection === 'hero';
       }
       return activeSection === link.sectionId;
     }
-    return currentPath === normalizePath(link.path);
+    return currentPath === normalizePathname(link.path);
   };
 
   const callLabel = t.nav?.callNow || t.hero?.callNow || 'Call Now';
@@ -225,13 +226,13 @@ const Navbar = () => {
           <div className="flex items-center justify-between h-14 sm:h-16 lg:h-20 gap-3 sm:gap-4">
             {/* Left: Brand Logo */}
             <Link
-              to="/home"
+              to={homeUrl}
               onClick={(e) => {
                 if (isHomeRoute) {
                   e.preventDefault();
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                   setActiveSection('hero');
-                  window.history.pushState(null, '', '/home');
+                  window.history.pushState(null, '', homeUrl);
                 }
               }}
               className="flex items-center gap-2 sm:gap-3 group shrink-0"
@@ -356,14 +357,14 @@ const Navbar = () => {
                 }}
               >
                 <Link
-                  to="/home"
+                  to={homeUrl}
                   onClick={(e) => {
                     setMobileOpen(false);
                     if (isHomeRoute) {
                       e.preventDefault();
                       window.scrollTo({ top: 0, behavior: 'smooth' });
                       setActiveSection('hero');
-                      window.history.pushState(null, '', '/home');
+                      window.history.pushState(null, '', homeUrl);
                     }
                   }}
                   className="flex items-center gap-2.5"

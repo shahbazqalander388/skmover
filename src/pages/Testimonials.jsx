@@ -8,19 +8,19 @@ import Statistics from '../components/sections/Statistics';
 import ContactCTA from '../components/sections/ContactCTA';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { testimonialsSchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const Testimonials = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.testimonials;
+  const page = getPageSeo('testimonials', language);
 
   return (
     <Layout>
@@ -30,7 +30,7 @@ const Testimonials = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={testimonialsSchemas()} />
+      <JsonLd data={testimonialsSchemas(language)} />
 
       <PageHeader
         badge={t.testimonials?.badge || 'Customer Satisfaction'}

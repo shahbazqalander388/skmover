@@ -1,11 +1,19 @@
 // ============================================================
-// SK Movers – Per-page JSON-LD Schema builders
+// SK Movers – Per-page JSON-LD Schema builders (EN / AR / UR)
 // ============================================================
 import {
-  BASE_URL, SITE_NAME, BUSINESS_LD, PAGES, buildUrl,
+  BASE_URL,
+  SITE_NAME,
+  BUSINESS_LD,
+  PAGES,
+  DEFAULT_AGGREGATE_RATING,
+  buildUrl,
+  getPageSeo,
 } from './seoConfig.js';
+import { buildLocalizedPath } from '../utils/i18nRouting.js';
+import { getServiceSeo } from '../data/servicesData.js';
 
-// ── Shared breadcrumb helper ─────────────────────────────────
+// ── Shared helpers ───────────────────────────────────────────
 const breadcrumb = (items) => ({
   '@context': 'https://schema.org',
   '@type': 'BreadcrumbList',
@@ -17,47 +25,40 @@ const breadcrumb = (items) => ({
   })),
 });
 
-const homeCrumb = { name: 'Home', url: buildUrl('/') };
+const getHomeCrumb = (lang = 'en') => ({
+  name: lang === 'ar' ? 'الرئيسية' : lang === 'ur' ? 'ہوم' : 'Home',
+  url: buildUrl(buildLocalizedPath('/', lang)),
+});
+
+export function buildAggregateRating(summary) {
+  const numericRating = Number(summary?.ratingValue);
+  const numericCount = Number(summary?.reviewCount);
+
+  return {
+    '@type': 'AggregateRating',
+    ratingValue:
+      Number.isFinite(numericRating) && numericRating > 0
+        ? numericRating.toFixed(1)
+        : DEFAULT_AGGREGATE_RATING.ratingValue,
+    reviewCount:
+      Number.isFinite(numericCount) && numericCount > 0
+        ? String(Math.round(numericCount))
+        : DEFAULT_AGGREGATE_RATING.reviewCount,
+    bestRating: '5',
+    worstRating: '1',
+  };
+}
 
 // ── Home ─────────────────────────────────────────────────────
-export const homeSchemas = () => {
+export const homeSchemas = (ratingSummary = null, lang = 'en') => {
+  const homeUrl = buildUrl(buildLocalizedPath('/', lang));
+
   return [
-    // MovingCompany Schema
+    // MovingCompany Schema with AggregateRating
     {
-      '@context': 'https://schema.org',
-      '@type': 'MovingCompany',
-      name: 'SK Movers',
-      alternateName: 'شركة اس كي لنقل العفش بالرياض',
-      url: 'https://www.skmovers.business',
-      logo: 'https://www.skmovers.business/logo.png',
-      image: 'https://www.skmovers.business/hero-moving.jpg',
-      telephone: '+966547469226',
-      email: 'skmovers41@gmail.com',
-      priceRange: '$$',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: 'King Fahd Road',
-        addressLocality: 'Riyadh',
-        addressRegion: 'Riyadh Province',
-        addressCountry: 'SA',
-      },
-      geo: {
-        '@type': 'GeoCoordinates',
-        latitude: 24.7136,
-        longitude: 46.6753,
-      },
-      areaServed: [
-        { '@type': 'City', name: 'Riyadh' },
-        { '@type': 'AdministrativeArea', name: 'Riyadh Province' },
-      ],
-      openingHoursSpecification: [
-        {
-          '@type': 'OpeningHoursSpecification',
-          dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
-          opens: '00:00',
-          closes: '23:59',
-        },
-      ],
+      ...BUSINESS_LD,
+      url: homeUrl,
+      aggregateRating: buildAggregateRating(ratingSummary),
     },
     // Bilingual FAQPage Schema
     {
@@ -96,24 +97,109 @@ export const homeSchemas = () => {
       '@type': 'WebSite',
       '@id': `${BASE_URL}/#website`,
       name: SITE_NAME,
-      url: `${BASE_URL}/`,
+      url: homeUrl,
       publisher: { '@id': `${BASE_URL}/#business` },
       inLanguage: ['en', 'ar', 'ur'],
     },
   ];
 };
 
-// ── Hyper-Local District Schemas ────────────────────────────
-export const districtSchemas = (district) => {
-  if (!district) return [];
-  const districtUrl = `${BASE_URL}/riyadh/${district.slug}`;
+// ── Reviews Page ─────────────────────────────────────────────
+export const reviewsSchemas = (ratingSummary = null, lang = 'en') => {
+  const seo = getPageSeo('reviews', lang);
+  const reviewsUrl = buildUrl(buildLocalizedPath('/reviews', lang));
 
   return [
-    // Branch MovingCompany Schema
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': reviewsUrl,
+      name: seo.title,
+      description: seo.description,
+      url: reviewsUrl,
+      mainEntity: { '@id': `${BASE_URL}/#business` },
+    },
+    {
+      ...BUSINESS_LD,
+      url: reviewsUrl,
+      aggregateRating: buildAggregateRating(ratingSummary),
+    },
+    breadcrumb([
+      getHomeCrumb(lang),
+      {
+        name: lang === 'ar' ? 'التقييمات' : lang === 'ur' ? 'ریویوز' : 'Reviews',
+        url: reviewsUrl,
+      },
+    ]),
+  ];
+};
+
+// ── Service Detail Page ──────────────────────────────────────
+export const serviceDetailSchemas = (service, lang = 'en') => {
+  if (!service) return [];
+  const serviceUrl = buildUrl(buildLocalizedPath(`/services/${service.slug}`, lang));
+  const servicesHubUrl = buildUrl(buildLocalizedPath('/services', lang));
+  const seo = getServiceSeo(service, lang);
+  const content = service.content[lang] || service.content.en;
+  const shortName = service.shortName[lang] || service.shortName.en;
+
+  const schemas = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      '@id': `${serviceUrl}#service`,
+      name: content.h1,
+      serviceType: shortName,
+      description: seo.description,
+      url: serviceUrl,
+      provider: { '@id': `${BASE_URL}/#business` },
+      areaServed: BUSINESS_LD.areaServed,
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'SAR',
+        availability: 'https://schema.org/InStock',
+      },
+    },
+    BUSINESS_LD,
+    breadcrumb([
+      getHomeCrumb(lang),
+      {
+        name: lang === 'ar' ? 'الخدمات' : lang === 'ur' ? 'سروسز' : 'Services',
+        url: servicesHubUrl,
+      },
+      { name: shortName, url: serviceUrl },
+    ]),
+  ];
+
+  if (Array.isArray(content.faqs) && content.faqs.length > 0) {
+    schemas.push({
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      '@id': `${serviceUrl}#faq`,
+      url: serviceUrl,
+      mainEntity: content.faqs.map(({ q, a }) => ({
+        '@type': 'Question',
+        name: q,
+        acceptedAnswer: { '@type': 'Answer', text: a },
+      })),
+    });
+  }
+
+  return schemas;
+};
+
+// ── Hyper-Local District Schemas ────────────────────────────
+export const districtSchemas = (district, lang = 'en') => {
+  if (!district) return [];
+  const districtUrl = buildUrl(buildLocalizedPath(`/riyadh/${district.slug}`, lang));
+  const areasUrl = buildUrl(buildLocalizedPath('/service-areas', lang));
+
+  const schemas = [
     {
       '@context': 'https://schema.org',
       '@type': 'MovingCompany',
       name: `SK Movers - ${district.nameEn} Branch`,
+      alternateName: `اس كي موفرز - ${district.nameAr}`,
       url: districtUrl,
       telephone: '+966547469226',
       priceRange: '$$',
@@ -141,161 +227,179 @@ export const districtSchemas = (district) => {
       parentOrganization: {
         '@type': 'MovingCompany',
         name: 'SK Movers',
-        url: 'https://www.skmovers.business',
+        url: BASE_URL,
       },
     },
-    // BreadcrumbList Schema
-    {
-      '@context': 'https://schema.org',
-      '@type': 'BreadcrumbList',
-      itemListElement: [
-        {
-          '@type': 'ListItem',
-          position: 1,
-          name: 'Home',
-          item: 'https://www.skmovers.business',
-        },
-        {
-          '@type': 'ListItem',
-          position: 2,
-          name: 'Riyadh',
-          item: 'https://www.skmovers.business#service-areas',
-        },
-        {
-          '@type': 'ListItem',
-          position: 3,
-          name: district.nameEn,
-          item: districtUrl,
-        },
-      ],
-    },
+    breadcrumb([
+      getHomeCrumb(lang),
+      {
+        name: lang === 'ar' ? 'أحياء الرياض' : lang === 'ur' ? 'ریاض' : 'Riyadh',
+        url: areasUrl,
+      },
+      {
+        name: lang === 'ar' ? district.nameAr : district.nameEn,
+        url: districtUrl,
+      },
+    ]),
   ];
+
+  return schemas;
 };
 
 // ── About ────────────────────────────────────────────────────
-export const aboutSchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'AboutPage',
-    '@id': buildUrl('/about'),
-    name: PAGES.about.title,
-    description: PAGES.about.description,
-    url: buildUrl('/about'),
-    mainEntity: { '@id': `${BASE_URL}/#business` },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'About Us', url: buildUrl('/about') }]),
-];
+export const aboutSchemas = (lang = 'en') => {
+  const seo = getPageSeo('about', lang);
+  const url = buildUrl(buildLocalizedPath('/about', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'AboutPage',
+      '@id': url,
+      name: seo.title,
+      description: seo.description,
+      url,
+      mainEntity: { '@id': `${BASE_URL}/#business` },
+    },
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'About Us', url }]),
+  ];
+};
 
 // ── Services ─────────────────────────────────────────────────
-export const servicesSchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    provider: { '@id': `${BASE_URL}/#business` },
-    serviceType: BUSINESS_LD.serviceType,
-    areaServed: BUSINESS_LD.areaServed,
-    name: 'Professional Moving & Packing Services',
-    description: PAGES.services.description,
-    url: buildUrl('/services'),
-    offers: {
-      '@type': 'Offer',
-      priceCurrency: 'SAR',
-      availability: 'https://schema.org/InStock',
+export const servicesSchemas = (lang = 'en') => {
+  const seo = getPageSeo('services', lang);
+  const url = buildUrl(buildLocalizedPath('/services', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Service',
+      provider: { '@id': `${BASE_URL}/#business` },
+      serviceType: BUSINESS_LD.serviceType,
+      areaServed: BUSINESS_LD.areaServed,
+      name: 'Professional Moving & Packing Services',
+      description: seo.description,
+      url,
+      offers: {
+        '@type': 'Offer',
+        priceCurrency: 'SAR',
+        availability: 'https://schema.org/InStock',
+      },
     },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'Services', url: buildUrl('/services') }]),
-];
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'Services', url }]),
+  ];
+};
 
 // ── Process ──────────────────────────────────────────────────
-export const processSchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    '@id': buildUrl('/process'),
-    name: PAGES.process.title,
-    description: PAGES.process.description,
-    url: buildUrl('/process'),
-    mainEntity: { '@id': `${BASE_URL}/#business` },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'How It Works', url: buildUrl('/process') }]),
-];
+export const processSchemas = (lang = 'en') => {
+  const seo = getPageSeo('process', lang);
+  const url = buildUrl(buildLocalizedPath('/process', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url,
+      name: seo.title,
+      description: seo.description,
+      url,
+      mainEntity: { '@id': `${BASE_URL}/#business` },
+    },
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'How It Works', url }]),
+  ];
+};
 
 // ── Service Areas ────────────────────────────────────────────
-export const serviceAreasSchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    '@id': buildUrl('/service-areas'),
-    name: PAGES.serviceAreas.title,
-    description: PAGES.serviceAreas.description,
-    url: buildUrl('/service-areas'),
-    mainEntity: { '@id': `${BASE_URL}/#business` },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'Service Areas', url: buildUrl('/service-areas') }]),
-];
+export const serviceAreasSchemas = (lang = 'en') => {
+  const seo = getPageSeo('serviceAreas', lang);
+  const url = buildUrl(buildLocalizedPath('/service-areas', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url,
+      name: seo.title,
+      description: seo.description,
+      url,
+      mainEntity: { '@id': `${BASE_URL}/#business` },
+    },
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'Service Areas', url }]),
+  ];
+};
 
 // ── Gallery ──────────────────────────────────────────────────
-export const gallerySchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'ImageGallery',
-    name: 'SK Movers – Moving Gallery',
-    description: PAGES.gallery.description,
-    url: buildUrl('/gallery'),
-    publisher: { '@id': `${BASE_URL}/#business` },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'Gallery', url: buildUrl('/gallery') }]),
-];
+export const gallerySchemas = (lang = 'en') => {
+  const seo = getPageSeo('gallery', lang);
+  const url = buildUrl(buildLocalizedPath('/gallery', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ImageGallery',
+      name: 'SK Movers – Moving Gallery',
+      description: seo.description,
+      url,
+      publisher: { '@id': `${BASE_URL}/#business` },
+    },
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'Gallery', url }]),
+  ];
+};
 
 // ── Why Choose Us ────────────────────────────────────────────
-export const whyChooseUsSchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    '@id': buildUrl('/why-choose-us'),
-    name: PAGES.whyChooseUs.title,
-    description: PAGES.whyChooseUs.description,
-    url: buildUrl('/why-choose-us'),
-    mainEntity: { '@id': `${BASE_URL}/#business` },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'Why Choose Us', url: buildUrl('/why-choose-us') }]),
-];
+export const whyChooseUsSchemas = (lang = 'en') => {
+  const seo = getPageSeo('whyChooseUs', lang);
+  const url = buildUrl(buildLocalizedPath('/why-choose-us', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url,
+      name: seo.title,
+      description: seo.description,
+      url,
+      mainEntity: { '@id': `${BASE_URL}/#business` },
+    },
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'Why Choose Us', url }]),
+  ];
+};
 
 // ── Testimonials ─────────────────────────────────────────────
-export const testimonialsSchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    '@id': buildUrl('/testimonials'),
-    name: PAGES.testimonials.title,
-    description: PAGES.testimonials.description,
-    url: buildUrl('/testimonials'),
-    mainEntity: { '@id': `${BASE_URL}/#business` },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'Testimonials', url: buildUrl('/testimonials') }]),
-];
+export const testimonialsSchemas = (lang = 'en') => {
+  const seo = getPageSeo('testimonials', lang);
+  const url = buildUrl(buildLocalizedPath('/testimonials', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      '@id': url,
+      name: seo.title,
+      description: seo.description,
+      url,
+      mainEntity: { '@id': `${BASE_URL}/#business` },
+    },
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'Testimonials', url }]),
+  ];
+};
 
 // ── FAQ ──────────────────────────────────────────────────────
-export const faqSchemas = (faqItems = []) => {
+export const faqSchemas = (faqItems = [], lang = 'en') => {
+  const seo = getPageSeo('faq', lang);
+  const url = buildUrl(buildLocalizedPath('/faq', lang));
   const schemas = [
     BUSINESS_LD,
-    breadcrumb([homeCrumb, { name: 'FAQ', url: buildUrl('/faq') }]),
+    breadcrumb([getHomeCrumb(lang), { name: 'FAQ', url }]),
   ];
 
   if (faqItems.length > 0) {
     schemas.unshift({
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      '@id': buildUrl('/faq'),
-      name: PAGES.faq.title,
-      url: buildUrl('/faq'),
+      '@id': url,
+      name: seo.title,
+      url,
       mainEntity: faqItems.map(({ q, a }) => ({
         '@type': 'Question',
         name: q,
@@ -308,19 +412,23 @@ export const faqSchemas = (faqItems = []) => {
 };
 
 // ── Contact ──────────────────────────────────────────────────
-export const contactSchemas = () => [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'ContactPage',
-    '@id': buildUrl('/contact'),
-    name: PAGES.contact.title,
-    description: PAGES.contact.description,
-    url: buildUrl('/contact'),
-    mainEntity: { '@id': `${BASE_URL}/#business` },
-  },
-  BUSINESS_LD,
-  breadcrumb([homeCrumb, { name: 'Contact', url: buildUrl('/contact') }]),
-];
+export const contactSchemas = (lang = 'en') => {
+  const seo = getPageSeo('contact', lang);
+  const url = buildUrl(buildLocalizedPath('/contact', lang));
+  return [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'ContactPage',
+      '@id': url,
+      name: seo.title,
+      description: seo.description,
+      url,
+      mainEntity: { '@id': `${BASE_URL}/#business` },
+    },
+    BUSINESS_LD,
+    breadcrumb([getHomeCrumb(lang), { name: 'Contact', url }]),
+  ];
+};
 
 // ── 404 ──────────────────────────────────────────────────────
 export const notFoundSchemas = () => [
@@ -329,6 +437,6 @@ export const notFoundSchemas = () => [
     '@type': 'WebPage',
     name: '404 – Page Not Found | SK Movers',
     description: 'The page you are looking for does not exist.',
-    url: BASE_URL,
+    url: PAGES.home ? BASE_URL : BASE_URL,
   },
 ];

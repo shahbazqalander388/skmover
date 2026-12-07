@@ -19,7 +19,7 @@ const zoneBadgeColor = {
 };
 
 const RiyadhDistrictLinks = ({ className = '' }) => {
-  const { dir } = useLanguage();
+  const { dir, localizePath } = useLanguage();
   const [activeTab, setActiveTab] = useState('all');
   const districtsByZone = getDistrictsByZone();
 
@@ -112,7 +112,7 @@ const RiyadhDistrictLinks = ({ className = '' }) => {
                     {districts.map((district) => (
                       <Link
                         key={district.slug}
-                        to={`/riyadh/${district.slug}`}
+                        to={localizePath(`/riyadh/${district.slug}`)}
                         className="p-3 rounded-2xl bg-slate-50 border border-slate-200 hover:border-amber-400 hover:bg-amber-50/30 transition-all duration-200 group flex items-center justify-between"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">

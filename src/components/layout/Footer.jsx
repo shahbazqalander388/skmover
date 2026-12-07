@@ -3,26 +3,28 @@ import { Truck, Phone, Mail, MapPin, Map } from 'lucide-react';
 import { FaFacebookF, FaWhatsapp, FaHeart } from 'react-icons/fa6';
 import { useLanguage } from '../../context/LanguageContext';
 import { RIYADH_DISTRICTS } from '../../data/riyadhDistricts';
+import { SERVICES_DATA } from '../../data/servicesData';
 
 const Footer = () => {
-  const { t, dir } = useLanguage();
+  const { t, dir, language, localizePath } = useLanguage();
 
   const quickLinks = [
-    { label: t.nav?.home || 'Home', path: '/home' },
-    { label: t.nav?.about || 'About', path: '/about' },
-    { label: t.nav?.services || 'Services', path: '/services' },
-    { label: t.nav?.process || 'Process', path: '/process' },
-    { label: t.nav?.serviceAreas || 'Service Areas', path: '/service-areas' },
-    { label: t.nav?.whyUs || 'Why Us', path: '/why-choose-us' },
-    { label: t.nav?.gallery || 'Gallery', path: '/gallery' },
-    { label: t.nav?.faq || 'FAQ', path: '/faq' },
-    { label: t.nav?.contact || 'Contact', path: '/contact' },
+    { label: t.nav?.home || 'Home', path: localizePath('/') },
+    { label: t.nav?.about || 'About', path: localizePath('/about') },
+    { label: t.nav?.services || 'Services', path: localizePath('/services') },
+    { label: t.nav?.process || 'Process', path: localizePath('/process') },
+    { label: t.nav?.serviceAreas || 'Service Areas', path: localizePath('/service-areas') },
+    { label: t.nav?.whyUs || 'Why Us', path: localizePath('/why-choose-us') },
+    { label: t.nav?.gallery || 'Gallery', path: localizePath('/gallery') },
+    { label: t.nav?.faq || 'FAQ', path: localizePath('/faq') },
+    { label: t.nav?.reviews || 'Reviews', path: localizePath('/reviews') },
+    { label: t.nav?.contact || 'Contact', path: localizePath('/contact') },
   ];
 
-  const services = [
-    'Furniture Moving', 'House Shifting', 'Office Relocation',
-    'Packing & Unpacking', 'Furniture Assembly', 'Storage Services',
-  ];
+  const services = SERVICES_DATA.map((service) => ({
+    label: service.shortName[language] || service.shortName.en,
+    path: localizePath(`/services/${service.slug}`),
+  }));
 
   const areas = ['Riyadh', 'Jeddah', 'Dammam', 'Medina', 'Jubail', 'Khobar'];
 
@@ -49,7 +51,7 @@ const Footer = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Company Info */}
           <div className="lg:col-span-1">
-            <Link to="/home" className="flex items-center gap-3 mb-5 group">
+            <Link to={localizePath('/')} className="flex items-center gap-3 mb-5 group">
               <div
                 className="w-12 h-12 rounded-xl flex items-center justify-center group-hover:scale-105 transition-transform"
                 style={{ background: 'linear-gradient(135deg, #1e40af, #3b82f6)' }}
@@ -146,13 +148,13 @@ const Footer = () => {
             </h3>
             <ul className="space-y-2.5">
               {services.map((s) => (
-                <li key={s}>
+                <li key={s.path}>
                   <Link
-                    to="/services"
+                    to={s.path}
                     className="text-gray-400 hover:text-blue-400 text-sm transition-colors flex items-center gap-2 group"
                   >
                     <span className="w-1 h-1 rounded-full bg-orange-500 opacity-0 group-hover:opacity-100 transition-opacity" />
-                    {s}
+                    {s.label}
                   </Link>
                 </li>
               ))}
@@ -239,7 +241,7 @@ const Footer = () => {
               <MapPin className="w-4 h-4 text-orange-400" />
               <span>Riyadh District Moving Services (نقل عفش أحياء الرياض)</span>
             </h4>
-            <Link to="/#riyadh-districts" className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+            <Link to={localizePath('/#riyadh-districts')} className="text-xs text-blue-400 hover:text-blue-300 transition-colors">
               View All Districts &rarr;
             </Link>
           </div>
@@ -247,7 +249,7 @@ const Footer = () => {
             {RIYADH_DISTRICTS.map((d) => (
               <Link
                 key={d.slug}
-                to={`/riyadh/${d.slug}`}
+                to={localizePath(`/riyadh/${d.slug}`)}
                 className="px-2.5 py-1 rounded-lg bg-white/[0.03] hover:bg-blue-600/20 hover:border-blue-500/40 border border-white/5 text-gray-400 hover:text-white transition-all"
               >
                 نقل عفش {d.nameAr} ({d.nameEn})

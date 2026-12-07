@@ -15,10 +15,12 @@ const RouteTracker = () => {
 const Home = lazy(() => import('./pages/Home'));
 const About = lazy(() => import('./pages/About'));
 const Services = lazy(() => import('./pages/Services'));
+const ServiceDetailPage = lazy(() => import('./pages/ServiceDetailPage'));
 const Process = lazy(() => import('./pages/Process'));
 const ServiceAreas = lazy(() => import('./pages/ServiceAreas'));
 const Gallery = lazy(() => import('./pages/Gallery'));
 const WhyChooseUs = lazy(() => import('./pages/WhyChooseUs'));
+const Testimonials = lazy(() => import('./pages/Testimonials'));
 const FAQ = lazy(() => import('./pages/FAQ'));
 const Contact = lazy(() => import('./pages/Contact'));
 const NotFound = lazy(() => import('./pages/NotFound'));
@@ -27,37 +29,57 @@ const ReviewsPage = lazy(() => import('./pages/ReviewsPage'));
 const AdminLogin = lazy(() => import('./pages/AdminLogin'));
 const AdminPanel = lazy(() => import('./pages/AdminPanel'));
 
+const LANG_PREFIXES = ['', '/ar', '/ur'];
+
+const PUBLIC_ROUTE_ENTRIES = [
+  { path: '', element: <Home /> },
+  { path: '/home', element: <Home /> },
+  { path: '/about', element: <About /> },
+  { path: '/services', element: <Services /> },
+  { path: '/services/:serviceSlug', element: <ServiceDetailPage /> },
+  { path: '/process', element: <Process /> },
+  { path: '/service-areas', element: <ServiceAreas /> },
+  { path: '/why-choose-us', element: <WhyChooseUs /> },
+  { path: '/gallery', element: <Gallery /> },
+  { path: '/testimonials', element: <Testimonials /> },
+  { path: '/faq', element: <FAQ /> },
+  { path: '/contact', element: <Contact /> },
+  { path: '/reviews', element: <ReviewsPage /> },
+  { path: '/riyadh/:slug', element: <RiyadhDistrictPage /> },
+];
+
 function App() {
   return (
     <HelmetProvider>
-      <LanguageProvider>
-        <BrowserRouter>
+      <BrowserRouter>
+        <LanguageProvider>
           <ScrollToTop />
           <RouteTracker />
           <Suspense fallback={<div className="min-h-screen bg-white" />}>
             <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/home" element={<Home />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/services" element={<Services />} />
-              <Route path="/process" element={<Process />} />
-              <Route path="/service-areas" element={<ServiceAreas />} />
-              <Route path="/why-choose-us" element={<WhyChooseUs />} />
-              <Route path="/gallery" element={<Gallery />} />
-              <Route path="/faq" element={<FAQ />} />
-              <Route path="/contact" element={<Contact />} />
-              <Route path="/reviews" element={<ReviewsPage />} />
-              {/* Isolated Admin Panel (no public navbar/footer link) */}
+              {LANG_PREFIXES.flatMap((prefix) =>
+                PUBLIC_ROUTE_ENTRIES.map((route) => {
+                  const fullPath = `${prefix}${route.path}` || '/';
+                  return (
+                    <Route
+                      key={fullPath}
+                      path={fullPath}
+                      element={route.element}
+                    />
+                  );
+                })
+              )}
+
+              {/* Isolated Admin Panel (English-only, no public navbar/footer link) */}
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin" element={<AdminPanel />} />
-              {/* Dynamic Riyadh District Route */}
-              <Route path="/riyadh/:slug" element={<RiyadhDistrictPage />} />
+
               {/* 404 fallback */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
-        </BrowserRouter>
-      </LanguageProvider>
+        </LanguageProvider>
+      </BrowserRouter>
     </HelmetProvider>
   );
 }

@@ -8,19 +8,19 @@ import Statistics from '../components/sections/Statistics';
 import ContactCTA from '../components/sections/ContactCTA';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { whyChooseUsSchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const WhyChooseUs = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.whyChooseUs;
+  const page = getPageSeo('whyChooseUs', language);
 
   return (
     <Layout>
@@ -30,7 +30,7 @@ const WhyChooseUs = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={whyChooseUsSchemas()} />
+      <JsonLd data={whyChooseUsSchemas(language)} />
 
       <PageHeader
         badge={t.whyUs?.badge || 'Why Choose SK Movers'}

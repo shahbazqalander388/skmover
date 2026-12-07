@@ -4,14 +4,18 @@ import Layout from '../components/layout/Layout';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
 import { notFoundSchemas } from '../seo/schemas';
+import { useLanguage } from '../context/LanguageContext';
 
 const NotFound = () => {
+  const { localizePath } = useLanguage();
+
   return (
     <Layout>
       <PageSeo
         title="404 – Page Not Found | SK Movers"
         description="The page you are looking for does not exist. Return to SK Movers homepage for professional moving services in Saudi Arabia."
         path="/404"
+        noIndex
       />
       <JsonLd data={notFoundSchemas()} />
 
@@ -55,7 +59,7 @@ const NotFound = () => {
           {/* Action buttons */}
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
             <Link
-              to="/"
+              to={localizePath('/')}
               className="btn-primary inline-flex items-center justify-center gap-2"
             >
               <Home className="w-4 h-4" />

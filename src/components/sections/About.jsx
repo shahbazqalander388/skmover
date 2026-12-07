@@ -4,7 +4,7 @@ import { FaTruckFast, FaBoxesPacking, FaHouse, FaBuilding, FaStar } from 'react-
 import { useLanguage } from '../../context/LanguageContext';
 
 const About = () => {
-  const { t, dir, language } = useLanguage();
+  const { t, dir, language, localizePath } = useLanguage();
 
   const isAr = language === 'ar';
   const isUr = language === 'ur';
@@ -131,7 +131,7 @@ const About = () => {
             </div>
 
             <Link
-              to="/about"
+              to={localizePath('/about')}
               className="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-xl font-bold text-sm text-white bg-slate-950 hover:bg-slate-900 shadow-md transition-all hover:scale-105"
             >
               {t.about.learnMore}

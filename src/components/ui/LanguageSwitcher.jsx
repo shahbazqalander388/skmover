@@ -66,6 +66,7 @@ const LanguageSwitcher = ({ mobile = false }) => {
             {languages.map((lang) => (
               <button
                 key={lang.code}
+                type="button"
                 onClick={() => {
                   changeLanguage(lang.code);
                   setIsOpen(false);

@@ -8,19 +8,19 @@ import Statistics from '../components/sections/Statistics';
 import ContactCTA from '../components/sections/ContactCTA';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { gallerySchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const Gallery = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.gallery;
+  const page = getPageSeo('gallery', language);
 
   return (
     <Layout>
@@ -30,7 +30,7 @@ const Gallery = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={gallerySchemas()} />
+      <JsonLd data={gallerySchemas(language)} />
 
       <PageHeader
         badge={t.gallery?.badge || 'Our Work in Action'}

@@ -7,6 +7,7 @@ import {
 import { FaWhatsapp } from 'react-icons/fa6';
 import { useLanguage } from '../../context/LanguageContext';
 import { trackWhatsAppClick } from '../../utils/gtm';
+import { SERVICES_DATA } from '../../data/servicesData';
 
 const iconMap = {
   sofa: Sofa,
@@ -22,7 +23,7 @@ const iconMap = {
 };
 
 const Services = () => {
-  const { t, dir, language } = useLanguage();
+  const { t, dir, language, localizePath } = useLanguage();
 
   const isAr = language === 'ar';
   const isUr = language === 'ur';
@@ -30,57 +31,65 @@ const Services = () => {
   const servicesList = [
     {
       title: 'Residential Shifting',
-      titleDisplay: isAr ? 'نقل اثاث سكني (Residential Shifting)' : 'Residential Shifting',
-      desc: isAr ? 'خدمات نقل متكاملة للمنازل والشقق والفلل في الرياض مع فك وتركيب وتغليف.' : 'Complete residential house and apartment relocation across all Riyadh neighborhoods with full protection.',
+      slug: 'house-shifting-riyadh',
+      titleDisplay: isAr ? 'نقل اثاث سكني (Residential Shifting)' : isUr ? 'رہائشی گھر شفٹنگ' : 'Residential Shifting',
+      desc: isAr ? 'خدمات نقل متكاملة للمنازل والشقق والفلل في الرياض مع فك وتركيب وتغليف.' : isUr ? 'ریاض بھر میں مکمل پیکنگ اور کارپینٹری کے ساتھ گھر اور اپارٹمنٹ شفٹنگ۔' : 'Complete residential house and apartment relocation across all Riyadh neighborhoods with full protection.',
       icon: 'home',
       isSubService: true,
     },
     {
       title: 'Furniture Dismantling & Assembly',
-      titleDisplay: isAr ? 'فك وتركيب الأثاث (Dismantling & Assembly)' : 'Furniture Dismantling & Assembly',
-      desc: isAr ? 'نجارون محترفون لفك وتركيب غرف النوم، المطابخ، والستائر بكل دقة وأمان.' : 'Skilled carpenters for precise dismantling and reassembly of bedrooms, wardrobes, and modular kitchens.',
+      slug: 'ikea-furniture-assembly',
+      titleDisplay: isAr ? 'فك وتركيب الأثاث (Dismantling & Assembly)' : isUr ? 'فرنیچر ڈس اسمبلی و اسمبلی' : 'Furniture Dismantling & Assembly',
+      desc: isAr ? 'نجارون محترفون لفك وتركيب غرف النوم، المطابخ، والستائر بكل دقة وأمان.' : isUr ? 'IKEA، بیڈرومز، الماریوں اور ماڈیولر کچن کے لیے ماہر کارپینٹرز۔' : 'Skilled carpenters for precise dismantling and reassembly of bedrooms, wardrobes, and modular kitchens.',
       icon: 'wrench',
       isSubService: true,
     },
     {
       title: 'Packing & Unpacking',
-      titleDisplay: isAr ? 'تغليف وتفريغ العفش (Packing & Unpacking)' : 'Packing & Unpacking',
-      desc: isAr ? 'استخدام أجود خامات التغليف من نايلون فقاعي، كراتين مقواة، وشرائط لاصقة.' : 'Heavy-duty multi-layer packing using bubble wrap, corrugated boxes, stretch film, and moving blankets.',
+      slug: 'furniture-packing-storage',
+      titleDisplay: isAr ? 'تغليف وتفريغ العفش (Packing & Unpacking)' : isUr ? 'پروفیشنل پیکنگ اور ان پیکنگ' : 'Packing & Unpacking',
+      desc: isAr ? 'استخدام أجود خامات التغليف من نايلون فقاعي، كراتين مقواة، وشرائط لاصقة.' : isUr ? 'ببل ریپ، مضبوط کارٹنز، اسٹریچ فلم اور گدے دار کمبلوں کے ساتھ ملٹی لیئر پیکنگ۔' : 'Heavy-duty multi-layer packing using bubble wrap, corrugated boxes, stretch film, and moving blankets.',
       icon: 'package',
       isSubService: true,
     },
     {
       title: 'Office Relocation',
-      titleDisplay: isAr ? 'نقل مكاتب وشركات (Office Relocation)' : 'Office Relocation',
-      desc: isAr ? 'نقل مقرات الشركات والمؤسسات والمكاتب بأسرع وقت لضمان عدم توقف العمل.' : 'Seamless commercial moving and IT equipment handling with minimal downtime and dedicated project supervisors.',
+      slug: 'office-relocation-riyadh',
+      titleDisplay: isAr ? 'نقل مكاتب وشركات (Office Relocation)' : isUr ? 'آفس اور کارپوریٹ ریلوکیشن' : 'Office Relocation',
+      desc: isAr ? 'نقل مقرات الشركات والمؤسسات والمكاتب بأسرع وقت لضمان عدم توقف العمل.' : isUr ? 'آئی ٹی آلات اور ورک اسٹیشنز کی کم سے کم وقت میں منظم کمرشل منتقلی۔' : 'Seamless commercial moving and IT equipment handling with minimal downtime and dedicated project supervisors.',
       icon: 'building',
       isSubService: true,
     },
     {
       title: 'Loading & Unloading',
-      titleDisplay: isAr ? 'تحميل وتنزيل العفش' : 'Loading & Unloading',
-      desc: isAr ? 'عمالة مدربة على رفع وتنزيل الأوزان الثقيلة والحساسة بأحدث المعدات.' : 'Trained movers with hydraulic lifters, ramps, and heavy-duty straps for safe transit.',
+      slug: 'house-shifting-riyadh',
+      titleDisplay: isAr ? 'تحميل وتنزيل العفش' : isUr ? 'محفوظ لوڈنگ اور ان لوڈنگ' : 'Loading & Unloading',
+      desc: isAr ? 'عمالة مدربة على رفع وتنزيل الأوزان الثقيلة والحساسة بأحدث المعدات.' : isUr ? 'بھاری اور نازک سامان کے لیے تربیت یافتہ موورز اور محفوظ آلات۔' : 'Trained movers with hydraulic lifters, ramps, and heavy-duty straps for safe transit.',
       icon: 'truck',
       isSubService: false,
     },
     {
       title: 'Safe Fleet Transportation',
-      titleDisplay: isAr ? 'دينا نقل عفش مجهزة' : 'Safe Fleet Transportation',
-      desc: isAr ? 'أسطول شاحنات دينا مغلقة ومجهزة لنقل الأثاث بأمان تام في شوارع الرياض.' : 'Fleet of enclosed, GPS-tracked moving trucks operating 24/7 across Riyadh districts.',
+      slug: 'villa-moving-riyadh',
+      titleDisplay: isAr ? 'دينا نقل عفش مجهزة' : isUr ? 'محفوظ بند ٹرک ٹرانسپورٹ' : 'Safe Fleet Transportation',
+      desc: isAr ? 'أسطول شاحنات دينا مغلقة ومجهزة لنقل الأثاث بأمان تام في شوارع الرياض.' : isUr ? 'ریاض کے تمام اضلاع میں 24/7 جی پی ایس ٹریکڈ بند ٹرک سروس۔' : 'Fleet of enclosed, GPS-tracked moving trucks operating 24/7 across Riyadh districts.',
       icon: 'truck',
       isSubService: false,
     },
     {
       title: 'Short & Long-Term Storage',
-      titleDisplay: isAr ? 'مستودعات تخزين آمنة' : 'Short & Long-Term Storage',
-      desc: isAr ? 'مستودعات نظيفة ومكيفة ومراقبة بالكاميرات على مدار 24 ساعة في الرياض.' : 'Secure, climate-controlled storage facilities with 24/7 surveillance in Riyadh.',
+      slug: 'furniture-packing-storage',
+      titleDisplay: isAr ? 'مستودعات تخزين آمنة' : isUr ? 'محفوظ اسٹوریج ویئرہاؤس' : 'Short & Long-Term Storage',
+      desc: isAr ? 'مستودعات نظيفة ومكيفة ومراقبة بالكاميرات على مدار 24 ساعة في الرياض.' : isUr ? 'ریاض میں 24/7 کیمرہ سیکیورٹی اور اے سی کلائمیٹ کنٹرولڈ اسٹوریج۔' : 'Secure, climate-controlled storage facilities with 24/7 surveillance in Riyadh.',
       icon: 'warehouse',
       isSubService: false,
     },
     {
       title: 'Villa Shifting & Relocation',
-      titleDisplay: isAr ? 'نقل الفلل والقصور' : 'Villa Shifting & Relocation',
-      desc: isAr ? 'خدمة مميزة وشاملة لنقل الفلل والقصور بالرياض مع فريق عمل كامل ومختص.' : 'Complete luxury villa moving with dedicated moving coordinator and specialized fragile-item handlers.',
+      slug: 'villa-moving-riyadh',
+      titleDisplay: isAr ? 'نقل الفلل والقصور' : isUr ? 'ولا شفٹنگ اور ریلوکیشن' : 'Villa Shifting & Relocation',
+      desc: isAr ? 'خدمة مميزة وشاملة لنقل الفلل والقصور بالرياض مع فريق عمل كامل ومختص.' : isUr ? 'مکمل لگژری ولا شفٹنگ سروس ماہر سپروائزر اور خصوصی پیکنگ کے ساتھ۔' : 'Complete luxury villa moving with dedicated moving coordinator and specialized fragile-item handlers.',
       icon: 'shield',
       isSubService: false,
     },
@@ -166,7 +175,7 @@ const Services = () => {
                   </a>
 
                   <Link
-                    to="/services"
+                    to={localizePath(`/services/${service.slug}`)}
                     className="inline-flex items-center gap-1 text-xs font-bold text-slate-700 hover:text-slate-950 transition-colors"
                   >
                     <span>{t.services?.learnMore || 'Details'}</span>
@@ -178,10 +187,24 @@ const Services = () => {
           })}
         </div>
 
+        {/* Dedicated Riyadh Service Guides */}
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5" data-aos="fade-up">
+          {SERVICES_DATA.map((item) => (
+            <Link
+              key={item.slug}
+              to={localizePath(`/services/${item.slug}`)}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold text-slate-800 bg-white border border-slate-200 hover:border-amber-400 hover:bg-amber-50/40 transition-colors shadow-xs"
+            >
+              <span>{item.shortName[language] || item.shortName.en}</span>
+              <ArrowRight className={`w-3 h-3 text-amber-700 ${dir === 'rtl' ? 'rotate-180' : ''}`} />
+            </Link>
+          ))}
+        </div>
+
         {/* View All CTA */}
-        <div className="text-center mt-12" data-aos="fade-up">
+        <div className="text-center mt-8" data-aos="fade-up">
           <Link
-            to="/services"
+            to={localizePath('/services')}
             className="inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl font-bold text-sm text-white bg-slate-950 hover:bg-slate-900 shadow-md transition-all hover:scale-105"
           >
             <span>{t.services?.viewAll || 'View All Services'}</span>

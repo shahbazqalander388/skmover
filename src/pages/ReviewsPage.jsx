@@ -11,10 +11,16 @@ import AOS from 'aos';
 import Layout from '../components/layout/Layout';
 import ReviewsSection from '../components/sections/ReviewsSection';
 import PageSeo from '../seo/PageSeo';
-import { PAGES } from '../seo/seoConfig';
+import JsonLd from '../seo/JsonLd';
+import { getPageSeo } from '../seo/seoConfig';
+import { reviewsSchemas } from '../seo/schemas';
+import { useLanguage } from '../context/LanguageContext';
+import useReviewSummary from '../hooks/useReviewSummary';
 
 const ReviewsPage = () => {
   const { hash } = useLocation();
+  const { language } = useLanguage();
+  const ratingSummary = useReviewSummary();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true, easing: 'ease-out-cubic', offset: 50 });
@@ -27,7 +33,7 @@ const ReviewsPage = () => {
     }
   }, [hash]);
 
-  const page = PAGES.reviews;
+  const page = getPageSeo('reviews', language);
 
   return (
     <Layout>
@@ -37,6 +43,7 @@ const ReviewsPage = () => {
         path={page.path}
         keywords={page.keywords}
       />
+      <JsonLd data={reviewsSchemas(ratingSummary, language)} />
 
       <ReviewsSection variant="page" />
     </Layout>

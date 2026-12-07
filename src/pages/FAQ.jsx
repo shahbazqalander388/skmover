@@ -7,19 +7,19 @@ import FAQSection from '../components/sections/FAQ';
 import ContactCTA from '../components/sections/ContactCTA';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { faqSchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const FAQ = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.faq;
+  const page = getPageSeo('faq', language);
 
   return (
     <Layout>
@@ -29,7 +29,7 @@ const FAQ = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={faqSchemas(t.faq?.items || [])} />
+      <JsonLd data={faqSchemas(t.faq?.items || [], language)} />
 
       <PageHeader
         badge={t.faq?.badge || 'Got Questions?'}

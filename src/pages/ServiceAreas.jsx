@@ -8,19 +8,19 @@ import Statistics from '../components/sections/Statistics';
 import ContactCTA from '../components/sections/ContactCTA';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { serviceAreasSchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const ServiceAreas = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.serviceAreas;
+  const page = getPageSeo('serviceAreas', language);
 
   return (
     <Layout>
@@ -30,7 +30,7 @@ const ServiceAreas = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={serviceAreasSchemas()} />
+      <JsonLd data={serviceAreasSchemas(language)} />
 
       <PageHeader
         badge={t.areas?.badge || 'We Serve Across Saudi Arabia'}

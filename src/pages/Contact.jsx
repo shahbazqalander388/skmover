@@ -6,19 +6,19 @@ import PageHeader from '../components/ui/PageHeader';
 import ContactSection from '../components/sections/Contact';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { contactSchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const Contact = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.contact;
+  const page = getPageSeo('contact', language);
 
   return (
     <Layout>
@@ -28,7 +28,7 @@ const Contact = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={contactSchemas()} />
+      <JsonLd data={contactSchemas(language)} />
 
       <PageHeader
         badge={t.contact?.badge || 'Get In Touch'}

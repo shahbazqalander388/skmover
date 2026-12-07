@@ -7,19 +7,19 @@ import ServicesSection from '../components/sections/Services';
 import ContactCTA from '../components/sections/ContactCTA';
 import PageSeo from '../seo/PageSeo';
 import JsonLd from '../seo/JsonLd';
-import { PAGES } from '../seo/seoConfig';
+import { getPageSeo } from '../seo/seoConfig';
 import { servicesSchemas } from '../seo/schemas';
 import { useLanguage } from '../context/LanguageContext';
 
 const Services = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   useEffect(() => {
     AOS.init({ duration: 800, once: true });
     window.scrollTo(0, 0);
   }, []);
 
-  const page = PAGES.services;
+  const page = getPageSeo('services', language);
 
   return (
     <Layout>
@@ -29,7 +29,7 @@ const Services = () => {
         path={page.path}
         keywords={page.keywords}
       />
-      <JsonLd data={servicesSchemas()} />
+      <JsonLd data={servicesSchemas(language)} />
 
       <PageHeader
         badge={t.services?.badge || 'Our Services'}
